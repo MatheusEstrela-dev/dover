@@ -1,0 +1,73 @@
+[project]
+name = "duver-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "strawberry-graphql",
+  "beanie",
+  "motor",
+  "pydantic-settings",
+  "python-jose[cryptography]",
+  "passlib[bcrypt]",
+  "bcrypt<5.0.0",
+  "python-multipart",
+  "watchfiles",
+  "pandas==2.2.3",
+  "streamlit==1.44.1",
+  "plotly==5.24.1",
+  "matplotlib",
+  "seaborn",
+  "openpyxl"
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0.0",
+  "pytest-asyncio>=0.23.0",
+  "pytest-mock>=3.12.0",
+  "httpx>=0.27.0",
+  "coverage[toml]>=7.4.0"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+  "-v",
+  "--tb=short",
+  "--strict-markers",
+  "--disable-warnings",
+  "--asyncio-mode=auto"
+]
+asyncio_mode = "auto"
+markers = [
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+  "integration: marks tests as integration tests",
+  "unit: marks tests as unit tests"
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = [
+  "test/*",
+  "*/tests/*",
+  "*/__pycache__/*",
+  "*/venv/*",
+  "*/env/*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "def __repr__",
+  "if self.debug:",
+  "if settings.DEBUG",
+  "raise AssertionError",
+  "raise NotImplementedError",
+  "if 0:",
+  "if __name__ == .__main__.:"
+]

@@ -1,0 +1,415 @@
+# Exemplos de Relatórios e Dashboard - Sistema Dover ERP
+
+# ====================================================================
+# DASHBOARD - ESTATÍSTICAS GERAIS
+# ====================================================================
+
+query GetDashboardStats {
+  # Total de usuários
+  users(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Total de produtos
+  products(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Total de pedidos
+  orders(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Total de lojas
+  stores(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos pendentes
+  orders(filter: { status: PENDENTE }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos entregues
+  orders(filter: { status: ENTREGUE }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE VENDAS POR PERÍODO
+# ====================================================================
+
+query GetSalesReport {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-01-31T23:59:59Z"
+    }
+  ) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      status
+      user_id
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE PRODUTOS MAIS VENDIDOS
+# ====================================================================
+
+query GetTopSellingProducts {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      products {
+        produto
+        quantidade
+        preco
+      }
+    }
+  }
+}
+
+# Nota: A agregação dos produtos mais vendidos seria feita no frontend
+# ou com uma query específica no backend
+
+# ====================================================================
+# RELATÓRIO DE USUÁRIOS MAIS ATIVOS
+# ====================================================================
+
+query GetMostActiveUsers {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      user_id
+      total_amount
+      created_at
+    }
+  }
+}
+
+# Nota: A agregação dos usuários mais ativos seria feita no frontend
+
+# ====================================================================
+# RELATÓRIO DE PEDIDOS POR STATUS
+# ====================================================================
+
+query GetOrdersByStatusReport {
+  # Pedidos pendentes
+  pending: orders(filter: { status: PENDENTE }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos em andamento
+  inProgress: orders(filter: { status: EM_ANDAMENTO }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos enviados
+  shipped: orders(filter: { status: ENVIADO }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos entregues
+  delivered: orders(filter: { status: ENTREGUE }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos cancelados
+  cancelled: orders(filter: { status: CANCELADO }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE PRODUTOS COM ESTOQUE BAIXO
+# ====================================================================
+
+query GetLowStockProducts {
+  products(filter: { max_price: 1000.0 }) {
+    items {
+      id
+      name
+      stock
+      price
+      category
+    }
+  }
+}
+
+# Nota: Filtrar por estoque baixo seria feito no frontend
+# ou com uma query específica no backend
+
+# ====================================================================
+# RELATÓRIO DE VENDAS POR LOJA
+# ====================================================================
+
+query GetSalesByStore {
+  stores {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+  
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      total_amount
+      enderecoEntrega {
+        cidade
+        estado
+      }
+    }
+  }
+}
+
+# Nota: A associação entre vendas e lojas seria feita no frontend
+# baseada na localização do endereço de entrega
+
+# ====================================================================
+# RELATÓRIO DE PEDIDOS RECENTES
+# ====================================================================
+
+query GetRecentOrders {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+    }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      user_id
+      products {
+        produto
+        quantidade
+      }
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE USUÁRIOS NOVOS
+# ====================================================================
+
+query GetNewUsers {
+  users(
+    filter: {
+      # Filtro por data seria implementado no backend
+    }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      name
+      email
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE PRODUTOS POR CATEGORIA
+# ====================================================================
+
+query GetProductsByCategory {
+  products {
+    items {
+      id
+      name
+      category
+      price
+      stock
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE PEDIDOS POR VALOR
+# ====================================================================
+
+query GetOrdersByValue {
+  # Pedidos de baixo valor
+  lowValue: orders(filter: { max_amount: 100.0 }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos de médio valor
+  mediumValue: orders(
+    filter: { min_amount: 100.0, max_amount: 500.0 }
+    pagination: { page: 1, per_page: 1 }
+  ) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos de alto valor
+  highValue: orders(filter: { min_amount: 500.0 }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE VENDAS MENSAL
+# ====================================================================
+
+query GetMonthlySales {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-01-31T23:59:59Z"
+    }
+  ) {
+    items {
+      total_amount
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE VENDAS ANUAL
+# ====================================================================
+
+query GetYearlySales {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      total_amount
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE PERFORMANCE DE LOJAS
+# ====================================================================
+
+query GetStorePerformance {
+  stores {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+  
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      total_amount
+      enderecoEntrega {
+        cidade
+        estado
+      }
+    }
+  }
+}
+
+# ====================================================================
+# RELATÓRIO DE TICKET MÉDIO
+# ====================================================================
+
+query GetAverageTicket {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      total_amount
+    }
+  }
+}
+
+# Nota: O cálculo do ticket médio seria feito no frontend
+
+# ====================================================================
+# RELATÓRIO DE CONVERSÃO DE PEDIDOS
+# ====================================================================
+
+query GetOrderConversion {
+  # Total de pedidos
+  totalOrders: orders(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos entregues
+  deliveredOrders: orders(filter: { status: ENTREGUE }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  
+  # Pedidos cancelados
+  cancelledOrders: orders(filter: { status: CANCELADO }, pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+}
+
+# Nota: O cálculo da taxa de conversão seria feito no frontend

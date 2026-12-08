@@ -1,0 +1,9 @@
+{
+    "workbench.activityBar.iconClickBehavior": "toggle",
+    "workbench.colorTheme": "Dracula Theme",
+    "workbench.preferredDarkColorTheme": "Dracula Theme",
+    "workbench.view.alwaysShowHeaderActions": true,
+    "workbench.view.showQuietly": {
+        "workbench.panel.output": false
+    }
+}

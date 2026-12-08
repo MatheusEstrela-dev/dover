@@ -1,0 +1,47 @@
+# ================================================================
+# Jenkins CI/CD - Git Ignore
+# ================================================================
+
+# Arquivos de configuracao sensiveis
+.env
+.env.local
+.env.production
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Dados do Jenkins
+jenkins_home/
+jenkins_data/
+
+# Backups locais
+backups/
+*.tar.gz
+*.zip
+*.sql.gz
+*.dump
+
+# Logs
+logs/
+*.log
+
+# Temporarios
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Azure CLI
+.azure/

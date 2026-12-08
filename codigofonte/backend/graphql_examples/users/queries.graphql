@@ -1,0 +1,205 @@
+# Exemplos de Queries de Usuários - Sistema Dover ERP
+
+# ====================================================================
+# LISTAR TODOS OS USUÁRIOS
+# ====================================================================
+
+query GetAllUsers {
+  users {
+    items {
+      id
+      name
+      email
+      username
+      age
+      role
+      is_active
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+      has_next
+      has_prev
+    }
+  }
+}
+
+# ====================================================================
+# LISTAR USUÁRIOS COM FILTROS
+# ====================================================================
+
+query GetUsersWithFilters {
+  users(
+    filter: { role: USER, is_active: true }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      name
+      email
+      role
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR USUÁRIOS POR NOME
+# ====================================================================
+
+query SearchUsersByName {
+  users(filter: { name: "João" }) {
+    items {
+      id
+      name
+      email
+      role
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR USUÁRIOS POR EMAIL
+# ====================================================================
+
+query SearchUsersByEmail {
+  users(filter: { email: "gmail" }) {
+    items {
+      id
+      name
+      email
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR USUÁRIOS ADMINISTRADORES
+# ====================================================================
+
+query GetAdminUsers {
+  users(filter: { role: ADMIN }) {
+    items {
+      id
+      name
+      email
+      username
+      role
+      is_active
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR USUÁRIOS ATIVOS
+# ====================================================================
+
+query GetActiveUsers {
+  users(filter: { is_active: true }) {
+    items {
+      id
+      name
+      email
+      role
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR USUÁRIO POR ID
+# ====================================================================
+
+query GetUserById {
+  user(id: "60f7b3b3b3b3b3b3b3b3b3b3") {
+    id
+    name
+    email
+    username
+    age
+    role
+    is_active
+    created_at
+    updated_at
+  }
+}
+
+# ====================================================================
+# PAGINAÇÃO AVANÇADA
+# ====================================================================
+
+query GetUsersPaginated {
+  users(pagination: { page: 2, per_page: 5 }) {
+    items {
+      id
+      name
+      email
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+      has_next
+      has_prev
+    }
+  }
+}
+
+# ====================================================================
+# QUERY COM VARIÁVEIS
+# ====================================================================
+
+query GetUsersWithVariables($filter: UserFilter, $pagination: PaginationInput) {
+  users(filter: $filter, pagination: $pagination) {
+    items {
+      id
+      name
+      email
+      role
+      is_active
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "filter": {
+#     "role": "USER",
+#     "is_active": true
+#   },
+#   "pagination": {
+#     "page": 1,
+#     "per_page": 20
+#   }
+# }
+
+# ====================================================================
+# INFORMAÇÕES DO USUÁRIO LOGADO
+# ====================================================================
+
+query GetCurrentUser {
+  me {
+    id
+    name
+    email
+    username
+    role
+    is_active
+    created_at
+  }
+}

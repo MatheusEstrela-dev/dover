@@ -1,0 +1,242 @@
+# Exemplos de Subscriptions de Pedidos - Sistema Dover ERP
+
+# ====================================================================
+# SUBSCRIPTION PARA MUDANÇAS DE STATUS
+# ====================================================================
+
+subscription OrderStatusChanged {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    updated_at
+  }
+}
+
+# ====================================================================
+# SUBSCRIPTION PARA NOVOS PEDIDOS
+# ====================================================================
+
+subscription NewOrders {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    products {
+      produto
+      quantidade
+    }
+    created_at
+  }
+}
+
+# ====================================================================
+# SUBSCRIPTION PARA PEDIDOS ENTREGUES
+# ====================================================================
+
+subscription DeliveredOrders {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    enderecoEntrega {
+      cidade
+      estado
+    }
+    updated_at
+  }
+}
+
+# ====================================================================
+# SUBSCRIPTION PARA PEDIDOS CANCELADOS
+# ====================================================================
+
+subscription CancelledOrders {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    updated_at
+  }
+}
+
+# ====================================================================
+# SUBSCRIPTION COM FILTRO POR USUÁRIO
+# ====================================================================
+
+subscription UserOrderUpdates {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    products {
+      produto
+      preco
+      quantidade
+    }
+    updated_at
+  }
+}
+
+# Nota: O filtro por usuário seria implementado no backend
+# baseado no token JWT do usuário logado
+
+# ====================================================================
+# SUBSCRIPTION PARA DASHBOARD ADMIN
+# ====================================================================
+
+subscription AdminOrderUpdates {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    products {
+      produto
+      quantidade
+    }
+    enderecoEntrega {
+      cidade
+      estado
+    }
+    created_at
+    updated_at
+  }
+}
+
+# ====================================================================
+# SUBSCRIPTION PARA NOTIFICAÇÕES EM TEMPO REAL
+# ====================================================================
+
+subscription OrderNotifications {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    updated_at
+  }
+}
+
+# ====================================================================
+# EXEMPLO DE USO COM APOLLO CLIENT (JAVASCRIPT)
+# ====================================================================
+
+# JavaScript/TypeScript:
+# import { useSubscription } from '@apollo/client';
+# import { gql } from '@apollo/client';
+#
+# const ORDER_STATUS_SUBSCRIPTION = gql`
+#   subscription OrderStatusChanged {
+#     orderStatusChanged {
+#       id
+#       numeroPedido
+#       status
+#       total_amount
+#       updated_at
+#     }
+#   }
+# `;
+#
+# function OrderStatusComponent() {
+#   const { data, loading, error } = useSubscription(ORDER_STATUS_SUBSCRIPTION);
+#
+#   if (loading) return <p>Carregando...</p>;
+#   if (error) return <p>Erro: {error.message}</p>;
+#
+#   return (
+#     <div>
+#       <h3>Pedido Atualizado:</h3>
+#       <p>Número: {data?.orderStatusChanged?.numeroPedido}</p>
+#       <p>Status: {data?.orderStatusChanged?.status}</p>
+#       <p>Valor: R$ {data?.orderStatusChanged?.total_amount}</p>
+#     </div>
+#   );
+# }
+
+# ====================================================================
+# EXEMPLO DE USO COM REACT NATIVE
+# ====================================================================
+
+# React Native:
+# import { useSubscription } from '@apollo/client';
+#
+# const ORDER_UPDATES_SUBSCRIPTION = gql`
+#   subscription OrderStatusChanged {
+#     orderStatusChanged {
+#       id
+#       numeroPedido
+#       status
+#       total_amount
+#       user_id
+#     }
+#   }
+# `;
+#
+# export function OrderUpdatesScreen() {
+#   const { data, loading } = useSubscription(ORDER_UPDATES_SUBSCRIPTION);
+#
+#   useEffect(() => {
+#     if (data?.orderStatusChanged) {
+#       // Mostrar notificação
+#       Alert.alert(
+#         'Pedido Atualizado',
+#         `Pedido ${data.orderStatusChanged.numeroPedido} está ${data.orderStatusChanged.status}`
+#       );
+#     }
+#   }, [data]);
+#
+#   return (
+#     <View>
+#       {/* Interface do usuário */}
+#     </View>
+#   );
+# }
+
+# ====================================================================
+# CONFIGURAÇÃO DE WEBSOCKET
+# ====================================================================
+
+# Para usar subscriptions, configure o WebSocket no Apollo Client:
+#
+# import { ApolloClient, InMemoryCache, split, HttpLink } from '@apollo/client';
+# import { getMainDefinition } from '@apollo/client/utilities';
+# import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+# import { createClient } from 'graphql-ws';
+#
+# const httpLink = new HttpLink({
+#   uri: 'http://localhost:8000/graphql',
+# });
+#
+# const wsLink = new GraphQLWsLink(createClient({
+#   url: 'ws://localhost:8000/graphql/ws',
+# }));
+#
+# const splitLink = split(
+#   ({ query }) => {
+#     const definition = getMainDefinition(query);
+#     return (
+#       definition.kind === 'OperationDefinition' &&
+#       definition.operation === 'subscription'
+#     );
+#   },
+#   wsLink,
+#   httpLink,
+# );
+#
+# const client = new ApolloClient({
+#   link: splitLink,
+#   cache: new InMemoryCache(),
+# });

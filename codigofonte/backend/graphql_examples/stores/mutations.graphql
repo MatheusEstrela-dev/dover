@@ -1,0 +1,314 @@
+# Exemplos de Mutations de Lojas - Sistema Dover ERP
+
+# ====================================================================
+# CRIAR NOVA LOJA
+# ====================================================================
+
+mutation CreateStore {
+  createStore(
+    input: {
+      name: "Love Pet São Paulo"
+      cep: "01234-567"
+      rua: "Rua das Flores"
+      numero: "123"
+      cidade: "São Paulo"
+      estado: "SP"
+    }
+  ) {
+    id
+    name
+    cep
+    rua
+    numero
+    cidade
+    estado
+    created_at
+  }
+}
+
+# ====================================================================
+# CRIAR LOJA COM VARIÁVEIS
+# ====================================================================
+
+mutation CreateStoreWithVariables($input: StoreInputType!) {
+  createStore(input: $input) {
+    id
+    name
+    cep
+    rua
+    numero
+    cidade
+    estado
+    created_at
+  }
+}
+
+# Variáveis:
+# {
+#   "input": {
+#     "name": "Love Pet Rio de Janeiro",
+#     "cep": "20000-000",
+#     "rua": "Rua Central",
+#     "numero": "456",
+#     "cidade": "Rio de Janeiro",
+#     "estado": "RJ"
+#   }
+# }
+
+# ====================================================================
+# CRIAR LOJA MÍNIMA
+# ====================================================================
+
+mutation CreateStoreMinimal {
+  createStore(
+    input: {
+      name: "Loja Simples"
+      cep: "30000-000"
+      rua: "Rua Simples"
+      cidade: "Belo Horizonte"
+      estado: "MG"
+    }
+  ) {
+    id
+    name
+    cidade
+    estado
+  }
+}
+
+# ====================================================================
+# ATUALIZAR LOJA
+# ====================================================================
+
+mutation UpdateStore {
+  updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b7"
+    input: { name: "Love Pet São Paulo - Centro", numero: "456" }
+  ) {
+    id
+    name
+    rua
+    numero
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR LOJA COM VARIÁVEIS
+# ====================================================================
+
+mutation UpdateStoreWithVariables($id: String!, $input: StoreInputType!) {
+  updateStore(id: $id, input: $input) {
+    id
+    name
+    cep
+    rua
+    numero
+    cidade
+    estado
+    updated_at
+  }
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b7",
+#   "input": {
+#     "name": "Love Pet São Paulo - Atualizada",
+#     "rua": "Rua Nova",
+#     "numero": "789"
+#   }
+# }
+
+# ====================================================================
+# ATUALIZAR APENAS NOME
+# ====================================================================
+
+mutation UpdateStoreName {
+  updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b7"
+    input: { name: "Novo Nome da Loja" }
+  ) {
+    id
+    name
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR ENDEREÇO
+# ====================================================================
+
+mutation UpdateStoreAddress {
+  updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b7"
+    input: { rua: "Rua Atualizada", numero: "999", cep: "99999-999" }
+  ) {
+    id
+    name
+    rua
+    numero
+    cep
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR CIDADE E ESTADO
+# ====================================================================
+
+mutation UpdateStoreLocation {
+  updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b7"
+    input: { cidade: "Nova Cidade", estado: "NC" }
+  ) {
+    id
+    name
+    cidade
+    estado
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR CEP
+# ====================================================================
+
+mutation UpdateStoreCEP {
+  updateStore(id: "60f7b3b3b3b3b3b3b3b3b3b7", input: { cep: "11111-111" }) {
+    id
+    name
+    cep
+    updated_at
+  }
+}
+
+# ====================================================================
+# REMOVER LOJA
+# ====================================================================
+
+mutation DeleteStore {
+  deleteStore(id: "60f7b3b3b3b3b3b3b3b3b3b7")
+}
+
+# ====================================================================
+# REMOVER LOJA COM VARIÁVEIS
+# ====================================================================
+
+mutation DeleteStoreWithVariables($id: String!) {
+  deleteStore(id: $id)
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b7"
+# }
+
+# ====================================================================
+# TESTE DE CRIAÇÃO COM DADOS INVÁLIDOS
+# ====================================================================
+
+mutation CreateStoreInvalid {
+  createStore(
+    input: {
+      name: "" # Nome vazio
+      cep: "123" # CEP inválido
+      rua: "" # Rua vazia
+      cidade: "" # Cidade vazia
+      estado: "X" # Estado inválido
+    }
+  ) {
+    id
+    name
+  }
+}
+
+# Esperado: Erro de validação
+
+# ====================================================================
+# TESTE DE ATUALIZAÇÃO DE LOJA INEXISTENTE
+# ====================================================================
+
+mutation UpdateNonExistentStore {
+  updateStore(
+    id: "000000000000000000000000"
+    input: { name: "Loja Inexistente" }
+  ) {
+    id
+    name
+  }
+}
+
+# Esperado: Retorna null (loja não encontrada)
+
+# ====================================================================
+# TESTE DE REMOÇÃO DE LOJA INEXISTENTE
+# ====================================================================
+
+mutation DeleteNonExistentStore {
+  deleteStore(id: "000000000000000000000000")
+}
+
+# Esperado: Retorna false (loja não encontrada)
+
+# ====================================================================
+# CRIAR MÚLTIPLAS LOJAS (EXEMPLO)
+# ====================================================================
+
+mutation CreateMultipleStores {
+  # Loja 1
+  store1: createStore(
+    input: {
+      name: "Love Pet São Paulo - Centro"
+      cep: "01000-000"
+      rua: "Rua Augusta"
+      numero: "100"
+      cidade: "São Paulo"
+      estado: "SP"
+    }
+  ) {
+    id
+    name
+    cidade
+  }
+
+  # Loja 2
+  store2: createStore(
+    input: {
+      name: "Love Pet São Paulo - Zona Sul"
+      cep: "04000-000"
+      rua: "Rua Oscar Freire"
+      numero: "200"
+      cidade: "São Paulo"
+      estado: "SP"
+    }
+  ) {
+    id
+    name
+    cidade
+  }
+}
+
+# ====================================================================
+# ATUALIZAR MÚLTIPLAS LOJAS
+# ====================================================================
+
+mutation UpdateMultipleStores {
+  # Atualizar loja 1
+  store1: updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b7"
+    input: { name: "Love Pet SP - Centro Atualizado" }
+  ) {
+    id
+    name
+  }
+
+  # Atualizar loja 2
+  store2: updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b8"
+    input: { name: "Love Pet SP - Zona Sul Atualizado" }
+  ) {
+    id
+    name
+  }
+}

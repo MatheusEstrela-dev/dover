@@ -1,0 +1,30 @@
+name: dover-erp
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: dover-db
+    env_file:
+      - ../.env # Lê o .env da pasta codigofonte
+    environment:
+      - MONGO_INITDB_DATABASE=${MONGODB_DATABASE:-dover_dev}
+    ports: 
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [dover-net]
+
+volumes:
+  mongo_data:
+    name: ${COMPOSE_PROJECT_NAME:-dover}_mongo_data
+
+networks:
+  dover-net:
+    external: true

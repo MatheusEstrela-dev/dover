@@ -1,0 +1,107 @@
+name: Deploy Frontend to Azure Web App
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - 'codigofonte/frontend/**'
+      - '.github/workflows/azure-frontend-deploy.yml'
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: doversite
+  NODE_VERSION: '20.x'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        cache-dependency-path: codigofonte/frontend/package-lock.json
+
+    - name: Install dependencies
+      working-directory: codigofonte/frontend
+      run: npm ci --legacy-peer-deps
+
+    - name: Build production bundle
+      working-directory: codigofonte/frontend
+      env:
+        CI: false
+        REACT_APP_API_URL: https://apidover.azurewebsites.net
+        REACT_APP_ENVIRONMENT: production
+      run: npm run build
+
+    - name: Create deployment package
+      working-directory: codigofonte/frontend
+      run: |
+        # Criar estrutura para deploy
+        mkdir -p deploy
+        cp -r build/* deploy/
+
+        # Criar web.config para Azure
+        cat > deploy/web.config << 'EOL'
+        <?xml version="1.0" encoding="utf-8"?>
+        <configuration>
+          <system.webServer>
+            <rewrite>
+              <rules>
+                <rule name="React Routes" stopProcessing="true">
+                  <match url=".*" />
+                  <conditions logicalGrouping="MatchAll">
+                    <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+                    <add input="{REQUEST_FILENAME}" matchType="IsDirectory" negate="true" />
+                  </conditions>
+                  <action type="Rewrite" url="/" />
+                </rule>
+              </rules>
+            </rewrite>
+            <staticContent>
+              <mimeMap fileExtension=".json" mimeType="application/json" />
+              <mimeMap fileExtension=".woff" mimeType="application/font-woff" />
+              <mimeMap fileExtension=".woff2" mimeType="application/font-woff2" />
+            </staticContent>
+            <httpProtocol>
+              <customHeaders>
+                <add name="X-Content-Type-Options" value="nosniff" />
+                <add name="X-Frame-Options" value="SAMEORIGIN" />
+              </customHeaders>
+            </httpProtocol>
+          </system.webServer>
+        </configuration>
+        EOL
+
+        # Criar arquivo .deployment para Azure
+        cat > deploy/.deployment << 'EOL'
+        [config]
+        command = deploy.cmd
+        EOL
+
+        # Criar deploy.cmd
+        cat > deploy/deploy.cmd << 'EOL'
+        @echo off
+        echo Deploying static files...
+        xcopy /s /y * %DEPLOYMENT_TARGET%\
+        echo Deployment complete!
+        EOL
+
+    - name: Deploy to Azure Web App
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: codigofonte/frontend/deploy
+
+    - name: Cleanup
+      if: always()
+      working-directory: codigofonte/frontend
+      run: rm -rf deploy

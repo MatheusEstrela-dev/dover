@@ -1,0 +1,260 @@
+# Exemplos de Queries de Produtos - Sistema Dover ERP
+
+# ====================================================================
+# LISTAR TODOS OS PRODUTOS
+# ====================================================================
+
+query GetAllProducts {
+  products {
+    items {
+      id
+      name
+      description
+      price
+      category
+      stock
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# LISTAR PRODUTOS COM FILTROS AVANÇADOS
+# ====================================================================
+
+query GetProductsWithFilters {
+  products(
+    filter: {
+      category: "Higiene"
+      min_price: 10.0
+      max_price: 100.0
+      in_stock: true
+    }
+    pagination: { page: 1, per_page: 20 }
+  ) {
+    items {
+      id
+      name
+      description
+      price
+      category
+      stock
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS POR CATEGORIA
+# ====================================================================
+
+query GetProductsByCategory {
+  products(filter: { category: "Alimentação" }) {
+    items {
+      id
+      name
+      price
+      stock
+      category
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS EM ESTOQUE
+# ====================================================================
+
+query GetProductsInStock {
+  products(filter: { in_stock: true }) {
+    items {
+      id
+      name
+      price
+      stock
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS FORA DE ESTOQUE
+# ====================================================================
+
+query GetProductsOutOfStock {
+  products(filter: { in_stock: false }) {
+    items {
+      id
+      name
+      price
+      stock
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS POR FAIXA DE PREÇO
+# ====================================================================
+
+query GetProductsByPriceRange {
+  products(filter: { min_price: 20.0, max_price: 80.0 }) {
+    items {
+      id
+      name
+      price
+      category
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS POR NOME (BUSCA PARCIAL)
+# ====================================================================
+
+query SearchProductsByName {
+  products(filter: { name: "ração" }) {
+    items {
+      id
+      name
+      price
+      stock
+      category
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS CAROS
+# ====================================================================
+
+query GetExpensiveProducts {
+  products(filter: { min_price: 100.0 }) {
+    items {
+      id
+      name
+      price
+      category
+      stock
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTOS BARATOS
+# ====================================================================
+
+query GetCheapProducts {
+  products(filter: { max_price: 50.0 }) {
+    items {
+      id
+      name
+      price
+      category
+      stock
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PRODUTO POR ID
+# ====================================================================
+
+query GetProductById {
+  product(id: "60f7b3b3b3b3b3b3b3b3b3b4") {
+    id
+    name
+    description
+    price
+    category
+    stock
+    created_at
+    updated_at
+  }
+}
+
+# ====================================================================
+# PRODUTOS COM ESTOQUE BAIXO (MENOS DE 10)
+# ====================================================================
+
+query GetLowStockProducts {
+  products(filter: { max_price: 1000.0 }) {
+    items {
+      id
+      name
+      stock
+      price
+      category
+    }
+  }
+}
+
+# Nota: Filtrar por estoque baixo seria feito no frontend
+# ou com uma query específica no backend
+
+# ====================================================================
+# QUERY COM VARIÁVEIS
+# ====================================================================
+
+query GetProductsWithVariables(
+  $category: String
+  $minPrice: Float
+  $maxPrice: Float
+  $inStock: Boolean
+) {
+  products(
+    filter: {
+      category: $category
+      min_price: $minPrice
+      max_price: $maxPrice
+      in_stock: $inStock
+    }
+  ) {
+    items {
+      id
+      name
+      price
+      stock
+      category
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "category": "Higiene",
+#   "minPrice": 15.0,
+#   "maxPrice": 75.0,
+#   "inStock": true
+# }
+
+# ====================================================================
+# PAGINAÇÃO DE PRODUTOS
+# ====================================================================
+
+query GetProductsPaginated {
+  products(pagination: { page: 2, per_page: 5 }) {
+    items {
+      id
+      name
+      price
+      stock
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+      has_next
+      has_prev
+    }
+  }
+}

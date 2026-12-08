@@ -1,0 +1,70 @@
+services:
+  # Jenkins Server
+  jenkins:
+    build: .
+    container_name: dover-jenkins
+    restart: unless-stopped
+    privileged: true
+    user: root
+    ports:
+      - "8080:8080"  # Interface web do Jenkins
+      - "50000:50000"  # Agentes Jenkins
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker-in-Docker
+      - ./scripts:/var/jenkins_home/scripts:ro
+      - ./backups:/var/jenkins_home/backups
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    networks:
+      - jenkins-net
+
+  # Backup Service (cron job container) - Opcional
+  # Descomente e configure após configurar credenciais do Azure
+  # backup:
+  #   image: mcr.microsoft.com/azure-cli:latest
+  #   container_name: dover-backup
+  #   restart: unless-stopped
+  #   volumes:
+  #     - jenkins_home:/jenkins_data:ro
+  #     - ./backups:/backups
+  #     - ./scripts/backup.sh:/backup.sh:ro
+  #   environment:
+  #     - BACKUP_RETENTION_DAYS=30
+  #     - AZURE_STORAGE_ACCOUNT=${AZURE_STORAGE_ACCOUNT:-}
+  #     - AZURE_STORAGE_KEY=${AZURE_STORAGE_KEY:-}
+  #   networks:
+  #     - jenkins-net
+
+  # MongoDB para armazenar metadados de backup e dados do projeto
+  mongodb:
+    image: mongo:7-jammy
+    container_name: dover-backup-db
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:-changeme}
+      - MONGO_INITDB_DATABASE=backups
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+      - ./scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    ports:
+      - "27018:27017"  # Porta alterada para evitar conflito com MongoDB do projeto
+    networks:
+      - jenkins-net
+    command: ["mongod", "--auth"]
+
+volumes:
+  jenkins_home:
+    name: jenkins_home
+  mongodb_data:
+    name: backup_mongodb_data
+  mongodb_config:
+    name: backup_mongodb_config
+
+networks:
+  jenkins-net:
+    name: jenkins-network
+    driver: bridge

@@ -1,0 +1,148 @@
+# Exemplos de Registro - Sistema Dover ERP
+
+# ====================================================================
+# REGISTRO BÁSICO
+# ====================================================================
+
+mutation Register {
+  register(
+    input: {
+      name: "João Silva"
+      email: "joao@exemplo.com"
+      username: "joao123"
+      password: "senha123"
+      age: 30
+      role: USER
+    }
+  ) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      username
+      role
+      is_active
+    }
+  }
+}
+
+# ====================================================================
+# REGISTRO COM VARIÁVEIS
+# ====================================================================
+
+mutation RegisterWithVariables(
+  $name: String!
+  $email: String!
+  $username: String
+  $password: String!
+  $age: Int
+  $role: UserRoleEnum!
+) {
+  register(
+    input: {
+      name: $name
+      email: $email
+      username: $username
+      password: $password
+      age: $age
+      role: $role
+    }
+  ) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      username
+      role
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "name": "Maria Santos",
+#   "email": "maria@exemplo.com",
+#   "username": "maria123",
+#   "password": "senha456",
+#   "age": 25,
+#   "role": "USER"
+# }
+
+# ====================================================================
+# REGISTRO DE ADMINISTRADOR
+# ====================================================================
+
+mutation RegisterAdmin {
+  register(
+    input: {
+      name: "Administrador Sistema"
+      email: "admin@dover.com"
+      username: "admin"
+      password: "admin123"
+      age: 35
+      role: ADMIN
+    }
+  ) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      username
+      role
+      is_active
+    }
+  }
+}
+
+# ====================================================================
+# REGISTRO MÍNIMO (SEM USERNAME)
+# ====================================================================
+
+mutation RegisterMinimal {
+  register(
+    input: {
+      name: "Cliente Simples"
+      email: "cliente@teste.com"
+      password: "123456"
+      role: USER
+    }
+  ) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      role
+    }
+  }
+}
+
+# ====================================================================
+# TESTE DE REGISTRO COM EMAIL DUPLICADO
+# ====================================================================
+
+mutation RegisterDuplicateEmail {
+  register(
+    input: {
+      name: "Outro Usuário"
+      email: "joao@exemplo.com" # Email já existente
+      password: "senha789"
+      role: USER
+    }
+  ) {
+    access_token
+    user {
+      id
+      name
+    }
+  }
+}
+
+# Esperado: Erro de email já cadastrado

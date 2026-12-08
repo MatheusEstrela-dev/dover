@@ -1,0 +1,186 @@
+# Exemplos de Queries GraphQL para a API Dover
+
+# ========== QUERIES (CONSULTAS) ==========
+
+# Listar todos os usuários
+query GetAllUsers {
+  users {
+    id
+    name
+    email
+    age
+    createdAt
+    updatedAt
+  }
+}
+
+# Buscar usuário por ID
+query GetUser($id: String!) {
+  user(id: $id) {
+    id
+    name
+    email
+    age
+    createdAt
+    updatedAt
+  }
+}
+
+# Listar todos os produtos
+query GetAllProducts {
+  products {
+    id
+    name
+    description
+    price
+    category
+    stock
+    createdAt
+    updatedAt
+  }
+}
+
+# Buscar produto por ID
+query GetProduct($id: String!) {
+  product(id: $id) {
+    id
+    name
+    description
+    price
+    category
+    stock
+    createdAt
+    updatedAt
+  }
+}
+
+# Listar todos os pedidos
+query GetAllOrders {
+  orders {
+    id
+    userId
+    products
+    totalAmount
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+# Buscar pedido por ID
+query GetOrder($id: String!) {
+  order(id: $id) {
+    id
+    userId
+    products
+    totalAmount
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+# ========== MUTATIONS (MODIFICAÇÕES) ==========
+
+# Criar usuário
+mutation CreateUser($input: UserInputType!) {
+  createUser(input: $input) {
+    id
+    name
+    email
+    age
+    createdAt
+    updatedAt
+  }
+}
+
+# Variáveis para CreateUser:
+# {
+#   "input": {
+#     "name": "João Silva",
+#     "email": "joao@email.com",
+#     "age": 30
+#   }
+# }
+
+# Atualizar usuário
+mutation UpdateUser($id: String!, $input: UserInputType!) {
+  updateUser(id: $id, input: $input) {
+    id
+    name
+    email
+    age
+    updatedAt
+  }
+}
+
+# Deletar usuário
+mutation DeleteUser($id: String!) {
+  deleteUser(id: $id)
+}
+
+# Criar produto
+mutation CreateProduct($input: ProductInputType!) {
+  createProduct(input: $input) {
+    id
+    name
+    description
+    price
+    category
+    stock
+    createdAt
+    updatedAt
+  }
+}
+
+# Variáveis para CreateProduct:
+# {
+#   "input": {
+#     "name": "Notebook Dell",
+#     "description": "Notebook para trabalho",
+#     "price": 2500.00,
+#     "category": "Eletrônicos",
+#     "stock": 10
+#   }
+# }
+
+# Atualizar produto
+mutation UpdateProduct($id: String!, $input: ProductInputType!) {
+  updateProduct(id: $id, input: $input) {
+    id
+    name
+    description
+    price
+    category
+    stock
+    updatedAt
+  }
+}
+
+# Deletar produto
+mutation DeleteProduct($id: String!) {
+  deleteProduct(id: $id)
+}
+
+# Criar pedido
+mutation CreateOrder($input: OrderInputType!) {
+  createOrder(input: $input) {
+    id
+    userId
+    products
+    totalAmount
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+# Variáveis para CreateOrder:
+# {
+#   "input": {
+#     "userId": "USER_ID_AQUI",
+#     "products": ["{\"productId\": \"PRODUCT_ID\", \"quantity\": 2}"],
+#     "totalAmount": 5000.00,
+#     "status": "pending"
+#   }
+# }

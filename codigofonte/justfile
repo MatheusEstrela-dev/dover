@@ -1,0 +1,613 @@
+# ================================================================
+# DÖVER – Justfile (coloque este arquivo dentro de: codigofonte/)
+# Requisitos: https://github.com/casey/just  (instale 'just')
+# Shell padrão: Bash (funciona no Git Bash/WSL/Linux/macOS)
+# ================================================================
+
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+set dotenv-load := true
+
+# ------------- Variáveis de projeto -------------
+PROJECT_NAME      := "dover-erp"
+# IMPORTANTE: --project-directory . garante que os caminhos relativos de TODOS os compose
+# sejam resolvidos a partir de ./codigofonte (e não do primeiro -f)
+COMPOSE           := "docker compose --project-directory ."
+
+INFRA_COMPOSE     := "db/compose.db.yml"
+BACK_COMPOSE      := "backend/compose.back.yml"
+FRONT_COMPOSE     := "frontend/compose.front.yml"
+MOBI_COMPOSE      := "mobile/compose.mob.yml"
+
+# Stacks combinados (resolver depends_on: mongo)
+STACK_BACK        := INFRA_COMPOSE + " -f " + BACK_COMPOSE
+STACK_ALL         := INFRA_COMPOSE + " -f " + BACK_COMPOSE + " -f " + FRONT_COMPOSE + " -f " + MOBI_COMPOSE
+
+GRAPHQL_URL       := "http://localhost:8000/graphql"
+FRONT_URL         := "http://localhost:3000"
+EXPO_URL          := "http://localhost:19002"
+NET_NAME          := "dover-net"
+
+# ------------- Helpers bash -------------
+_open_url := '''
+u="$1"
+if command -v xdg-open >/dev/null 2>&1; then xdg-open "$u" >/dev/null 2>&1 || true
+elif command -v open >/dev/null 2>&1; then open "$u" || true
+elif command -v powershell.exe >/dev/null 2>&1; then powershell.exe start "$u" >/dev/null 2>&1 || true
+elif command -v cmd.exe >/dev/null 2>&1; then cmd.exe /c start "" "$(echo "$u" | sed 's/&/^&/g')" >/dev/null 2>&1 || true
+fi
+'''
+
+_get_file := '''
+svc="$1"
+case "$svc" in
+infra|db)        echo "{{INFRA_COMPOSE}}" ;;
+api|backend)     echo "{{BACK_COMPOSE}}"  ;;
+front|frontend)  echo "{{FRONT_COMPOSE}}" ;;
+mobile|app)      echo "{{MOBI_COMPOSE}}"  ;;
+*)               echo ""; exit 1 ;;
+esac
+'''
+
+# ------------- Infra / Pré-checks -------------
+ensure-net:
+    @if ! docker network inspect "{{NET_NAME}}" >/dev/null 2>&1; then \
+      echo "⚙️  Criando rede {{NET_NAME}}..."; \
+      docker network create "{{NET_NAME}}"; \
+    else \
+      echo "✔ Rede {{NET_NAME}} já existe"; \
+    fi
+
+ensure-docker:
+    @if ! command -v docker >/dev/null 2>&1; then \
+      echo "ERRO: Docker não encontrado no PATH"; exit 1; \
+    fi
+    @if ! docker info >/dev/null 2>&1; then \
+      echo "ERRO: Docker daemon não está em execução"; exit 1; \
+    fi
+    @if ! docker compose version >/dev/null 2>&1; then \
+      echo "ERRO: Requer Docker Compose V2 ('docker compose')"; exit 1; \
+    fi
+
+# ------------- Ajuda / Default -------------
+default: help
+
+help:
+    @echo ""
+    @echo "DÖVER – Atalhos com 'just' (rode dentro de codigofonte/)"
+    @echo ""
+    @echo "Comandos principais (parametrizados):"
+    @echo "  just up      svc=infra|api|front|mobile|all"
+    @echo "  just down    svc=infra|api|front|mobile|all"
+    @echo "  just build   svc=api|front|mobile|all"
+    @echo "  just ps      svc=infra|api|front|mobile|all"
+    @echo "  just logs    svc=infra|api|front|mobile|all"
+    @echo ""
+    @echo "Atalhos de compatibilidade:"
+    @echo "  just up-infra  | up-api  | up-front  | up-mobile"
+    @echo "  just down-infra| down-api| down-front| down-mobile"
+    @echo "  just up-all    | down-all"
+    @echo ""
+    @echo "Mobile (Expo SDK 54):"
+    @echo "  just mobile            # inicia Expo com detecção automática de IP"
+    @echo "  just mobile-tunnel     # inicia Expo em modo tunnel (qualquer rede)"
+    @echo "  just mobile-detect-ip  # apenas detecta IP sem iniciar"
+    @echo ""
+    @echo "Extras:"
+    @echo "  just deps            # instala dependências (frontend/backend/mobile)"
+    @echo "  just fastapi         # roda o uvicorn local (backend)"
+    @echo "  just streamlit       # roda o dashboard Streamlit (standalone)"
+    @echo "  just dashboard       # alias para streamlit"
+    @echo "  just fastapi-full     # roda API + Streamlit integrados"
+    @echo "  just start-dashboard # inicia Streamlit + React integrados"
+    @echo "  just dev-dashboard   # modo desenvolvimento (terminais separados)"
+    @echo "  just stop-dashboard  # para todos os processos do dashboard"
+    @echo "  just exec svc=api    # shell no serviço (api|frontend|mobile|mongo|redis)"
+    @echo "  just open            # abre URLs do projeto"
+    @echo "  just menu            # chama start.sh/start2.sh se existir"
+    @echo ""
+    @echo "Comandos UV (Python):"
+    @echo "  just uv-sync         # sincroniza dependências UV"
+    @echo "  just uv-add pkg=...  # adiciona pacote Python"
+    @echo "  just uv-remove pkg=... # remove pacote Python"
+    @echo "  just uv-run cmd=...  # executa comando com UV"
+    @echo ""
+    @echo "Comandos de Teste:"
+    @echo "  just test            # executa todos os testes"
+    @echo "  just test-auth       # executa apenas testes de autenticação"
+    @echo "  just test-coverage   # executa testes com cobertura"
+    @echo "  just test-watch      # executa testes em modo watch"
+    @echo "  just test-install    # instala dependências de teste"
+    @echo ""
+
+# ------------- UP (parametrizado) -------------
+up svc="all": ensure-docker ensure-net
+    @# Aviso de portas em uso (best-effort)
+    @for p in 8000 3000 19000 19001 19002 8081 27017; do \
+      if command -v lsof >/dev/null 2>&1 && lsof -i TCP:"$$p" -sTCP:LISTEN >/dev/null 2>&1; then \
+        echo "⚠ Porta $$p já em uso."; \
+      fi; \
+    done
+    @if [ "{{svc}}" = "all" ]; then \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f {{STACK_ALL}} up -d; \
+    else \
+      case "{{svc}}" in \
+        infra|db)       files="{{INFRA_COMPOSE}}" ;; \
+        api|backend)    files={{STACK_BACK}} ;; \
+        front|frontend) files="{{FRONT_COMPOSE}}" ;; \
+        mobile|app)     files="{{MOBI_COMPOSE}}" ;; \
+        *) echo "Serviço inválido: {{svc}}"; exit 1 ;; \
+      esac; \
+      if [ "{{svc}}" = "mobile" ]; then {{COMPOSE}} -p "{{PROJECT_NAME}}" -f $$files up; \
+      else {{COMPOSE}} -p "{{PROJECT_NAME}}" -f $$files up -d; fi; \
+    fi
+    @# Probe GraphQL e abre URLs quando subir tudo
+    @if [ "{{svc}}" = "all" ]; then \
+      if command -v curl >/dev/null 2>&1; then \
+        echo "⏳ Aguardando GraphQL: {{GRAPHQL_URL}}"; \
+        for i in $$(seq 1 30); do \
+          code=$$(curl -s -o /dev/null -w "%{http_code}" -H 'Content-Type: application/json' \
+          -d '{"query":"{ __typename }"}' "{{GRAPHQL_URL}}" || true); \
+          if [ "$$code" = "200" ]; then echo "✔ GraphQL OK"; break; fi; \
+          sleep 2; [ $$i -eq 30 ] && echo "⚠ Backend não respondeu 200"; \
+        done; \
+      fi; \
+      bash -lc '{{_open_url}}' -- "{{FRONT_URL}}"; \
+      bash -lc '{{_open_url}}' -- "{{GRAPHQL_URL}}"; \
+      bash -lc '{{_open_url}}' -- "{{EXPO_URL}}"; \
+      echo ""; echo "📱 Para Mobile (Expo): rode 'just up-mobile' (foreground)."; \
+    fi
+
+# Atalhos (aliases)
+up-infra:
+    @just up infra
+up-api:
+    @just up api
+up-front:
+    @just up front
+up-mobile:
+    @just up mobile
+up-all:
+    @just up all
+
+# ------------- DOWN (parametrizado) -------------
+down svc="all": ensure-docker
+    @if [ "{{svc}}" = "all" ]; then \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f {{STACK_ALL}} down --remove-orphans; \
+    else \
+      case "{{svc}}" in \
+        infra|db)       files="{{INFRA_COMPOSE}}"; opt="down -v" ;; \
+        api|backend)    files={{STACK_BACK}};     opt="down"     ;; \
+        front|frontend) files="{{FRONT_COMPOSE}}";opt="down"     ;; \
+        mobile|app)     files="{{MOBI_COMPOSE}}"; opt="down"     ;; \
+        *) echo "Serviço inválido: {{svc}}"; exit 1 ;; \
+      esac; \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f $$files $$opt; \
+    fi
+
+down-infra:
+    @just down infra
+down-api:
+    @just down api
+down-front:
+    @just down front
+down-mobile:
+    @just down mobile
+down-all:
+    @just down all
+
+# ------------- BUILD / PS / LOGS -------------
+build svc="all": ensure-docker
+    @if [ "{{svc}}" = "all" ]; then \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f {{STACK_ALL}} build --no-cache; \
+    else \
+      case "{{svc}}" in \
+        api|backend)    files={{STACK_BACK}} ;; \
+        front|frontend) files="{{FRONT_COMPOSE}}" ;; \
+        mobile|app)     files="{{MOBI_COMPOSE}}" ;; \
+        *) echo "Serviço inválido: {{svc}} (use: api|front|mobile|all)"; exit 1 ;; \
+      esac; \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f $$files build --no-cache; \
+    fi
+
+build-api:
+    @just build api
+build-front:
+    @just build front
+build-mobile:
+    @just build mobile
+build-all:
+    @just build all
+
+ps svc="all": ensure-docker
+    @if [ "{{svc}}" = "all" ]; then \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f {{STACK_ALL}} ps || true; \
+    else \
+      file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" ps; \
+    fi
+
+status: ps
+ps-infra:
+    @just ps infra
+ps-api:
+    @just ps api
+ps-front:
+    @just ps front
+ps-mobile:
+    @just ps mobile
+
+logs svc="all": ensure-docker
+    @if [ "{{svc}}" = "all" ]; then \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f {{STACK_ALL}} logs -f; \
+    else \
+      file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+      {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" logs -f; \
+    fi
+
+# ------------- Exec dentro de um serviço -------------
+# uso: just exec svc=api  (svc: api|frontend|mobile|mongo|redis)
+exec svc="api" shell="bash":
+    @case "{{svc}}" in \
+      api|backend)    files={{STACK_BACK}} ;; \
+      frontend)       files="{{FRONT_COMPOSE}}" ;; \
+      mobile)         files="{{MOBI_COMPOSE}}" ;; \
+      mongo|redis)    files="{{INFRA_COMPOSE}}" ;; \
+      *) echo "Serviço inválido: {{svc}} (use: api|frontend|mobile|mongo|redis)"; exit 1 ;; \
+    esac; \
+    if ! {{COMPOSE}} -p "{{PROJECT_NAME}}" -f $$files exec "{{svc}}" bash -lc "exit" >/dev/null 2>&1; then \
+      shl="sh"; \
+    else \
+      shl="{{shell}}"; \
+    fi; \
+    echo "Abrindo shell '$$shl' em {{svc}}..."; \
+    {{COMPOSE}} -p "{{PROJECT_NAME}}" -f $$files exec "{{svc}}" "$$shl"
+
+# ------------- Dependências / Dev -------------
+deps:
+    # Frontend
+    if [ -f "frontend/package.json" ]; then \
+      echo "[FRONTEND] Instalando dependências..."; \
+      cd frontend; \
+      if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --legacy-peer-deps; \
+      else npm i --no-audit --no-fund --legacy-peer-deps; fi; \
+    else echo "⚠ frontend/package.json não encontrado"; fi
+    # Mobile
+    if [ -f "mobile/package.json" ]; then \
+      echo "[MOBILE] Instalando dependências..."; \
+      cd mobile; \
+      if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --legacy-peer-deps; \
+      else npm i --no-audit --no-fund --legacy-peer-deps; fi; \
+    else echo "⚠ mobile/package.json não encontrado"; fi
+    # Backend (UV)
+    if [ -f "backend/pyproject.toml" ]; then \
+      echo "[BACKEND] UV sync..."; \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        uv sync; \
+      else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "⚠ backend/pyproject.toml não encontrado"; fi
+
+# ------------- Mobile (Expo) -------------
+# Inicia o app mobile com detecção automática de IP
+mobile:
+    @if [ -f "mobile/package.json" ]; then \
+      cd mobile; \
+      echo "📱 Iniciando Dover Mobile (Expo SDK 54)..."; \
+      echo ""; \
+      echo "🔍 Detectando IP da máquina..."; \
+      npm run detect-ip; \
+      echo ""; \
+      echo "🚀 Iniciando Expo..."; \
+      echo "📱 Escaneie o QR Code com Expo Go SDK 54"; \
+      echo ""; \
+      npm start; \
+    else echo "❌ mobile/package.json não encontrado"; exit 1; fi
+
+# Inicia mobile em modo tunnel (funciona em qualquer rede)
+mobile-tunnel:
+    @if [ -f "mobile/package.json" ]; then \
+      cd mobile; \
+      echo "📱 Iniciando Dover Mobile em modo TUNNEL..."; \
+      echo "🌐 Este modo funciona em qualquer rede (mais lento)"; \
+      echo ""; \
+      npm run start:tunnel; \
+    else echo "❌ mobile/package.json não encontrado"; exit 1; fi
+
+# Apenas detecta o IP sem iniciar
+mobile-detect-ip:
+    @if [ -f "mobile/package.json" ]; then \
+      cd mobile; \
+      npm run detect-ip; \
+    else echo "❌ mobile/package.json não encontrado"; exit 1; fi
+
+fastapi:
+    @if [ -f "backend/app/main.py" ]; then app="app.main:app"; dir="backend"; \
+    elif [ -f "backend/main.py" ]; then app="main:app"; dir="backend"; \
+    else echo "main.py não encontrado em backend/app/ ou backend/"; exit 1; fi; \
+    if command -v uv >/dev/null 2>&1; then \
+      cd "$$dir"; \
+      echo "🚀 Iniciando Dover API com Streamlit integrado..."; \
+      echo "📊 Dashboard será iniciado automaticamente na porta 8501"; \
+      echo "🌐 API estará disponível na porta 8000"; \
+      echo ""; \
+      uv run uvicorn "$$app" --host 0.0.0.0 --port 8000 --reload; \
+    else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi
+
+# ------------- Streamlit Dashboard -------------
+streamlit:
+    @if [ -f "backend/DASHBOARD/dash_projeto_dover.py" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        uv run streamlit run DASHBOARD/dash_projeto_dover.py --server.port 8501; \
+      else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "⚠ backend/DASHBOARD/dash_projeto_dover.py não encontrado"; fi
+
+dashboard: streamlit
+
+# Comando para rodar API com Streamlit integrado
+fastapi-full: fastapi
+
+# Comando para desabilitar Streamlit automático
+fastapi-only:
+    @if [ -f "backend/app/main.py" ]; then app="app.main:app"; dir="backend"; \
+    elif [ -f "backend/main.py" ]; then app="main:app"; dir="backend"; \
+    else echo "main.py não encontrado em backend/app/ ou backend/"; exit 1; fi; \
+    if command -v uv >/dev/null 2>&1; then \
+      cd "$$dir"; \
+      echo "🚀 Iniciando Dover API (apenas API, sem Streamlit)..."; \
+      echo "🌐 API estará disponível na porta 8000"; \
+      echo ""; \
+      STREAMLIT_AUTO_START=false uv run uvicorn "$$app" --host 0.0.0.0 --port 8000 --reload; \
+    else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi
+
+# ------------- Comandos UV auxiliares -------------
+uv-sync:
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "🔄 Sincronizando dependências com UV..."; \
+        uv sync; \
+      else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "⚠ backend/pyproject.toml não encontrado"; fi
+
+uv-add pkg="":
+    @if [ -n "{{pkg}}" ] && [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "➕ Adicionando {{pkg}}..."; \
+        uv add "{{pkg}}"; \
+      else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "⚠ Especifique um pacote: just uv-add pkg=nome-do-pacote"; fi
+
+uv-remove pkg="":
+    @if [ -n "{{pkg}}" ] && [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "➖ Removendo {{pkg}}..."; \
+        uv remove "{{pkg}}"; \
+      else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "⚠ Especifique um pacote: just uv-remove pkg=nome-do-pacote"; fi
+
+uv-run cmd="":
+    @if [ -n "{{cmd}}" ] && [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "🏃 Executando: {{cmd}}"; \
+        uv run "{{cmd}}"; \
+      else echo "ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "⚠ Especifique um comando: just uv-run cmd=python script.py"; fi
+
+# ------------- Abrir URLs / Menu externo -------------
+open:
+    @bash -lc '{{_open_url}}' -- "{{FRONT_URL}}"
+    @bash -lc '{{_open_url}}' -- "{{GRAPHQL_URL}}"
+    @bash -lc '{{_open_url}}' -- "{{EXPO_URL}}"
+
+menu:
+    @if [ -x "./start.sh" ]; then ./start.sh menu; \
+    elif [ -x "./start2.sh" ]; then ./start2.sh menu; \
+    else echo "start.sh/start2.sh não encontrado(s) neste diretório"; fi
+
+# ------------- Dashboard Integrado (Streamlit + React) -------------
+start-dashboard:
+    @echo "🚀 Iniciando Dashboard Dover Integrado..."
+    @echo ""
+    @echo "📊 [1/2] Iniciando Streamlit Dashboard (localhost:8501)..."
+    @if [ -f "backend/DASHBOARD/dash_projeto_dover.py" ]; then \
+      if command -v uv >/dev/null 2>&1; then \
+        cd backend && \
+        (uv run streamlit run DASHBOARD/dash_projeto_dover.py --server.port 8501 --server.enableCORS false --server.enableXsrfProtection false > /dev/null 2>&1 &) && \
+        echo "✅ Streamlit iniciado em background"; \
+      else echo "❌ ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "❌ backend/DASHBOARD/dash_projeto_dover.py não encontrado"; exit 1; fi
+    @echo ""
+    @echo "⏳ Aguardando Streamlit inicializar..."
+    @sleep 3
+    @echo ""
+    @echo "⚛️  [2/2] Iniciando React Frontend (localhost:3000)..."
+    @if [ -f "frontend/package.json" ]; then \
+      cd frontend && \
+      if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --legacy-peer-deps > /dev/null 2>&1 || true; fi && \
+      echo "✅ Dependências verificadas" && \
+      npm start; \
+    else echo "❌ frontend/package.json não encontrado"; exit 1; fi
+
+dev-dashboard:
+    @echo "🔧 Iniciando Dashboard Dover - Modo Desenvolvimento..."
+    @echo ""
+    @echo "Este comando abrirá dois terminais:"
+    @echo "  1. Streamlit Dashboard (localhost:8501)"
+    @echo "  2. React Frontend (localhost:3000)"
+    @echo ""
+    @echo "📊 Iniciando Streamlit..."
+    @if [ -f "backend/DASHBOARD/dash_projeto_dover.py" ]; then \
+      if command -v uv >/dev/null 2>&1; then \
+        if command -v gnome-terminal >/dev/null 2>&1; then \
+          gnome-terminal --title="Dover - Streamlit Dashboard" -- bash -c "cd backend && uv run streamlit run DASHBOARD/dash_projeto_dover.py --server.port 8501 --server.enableCORS false --server.enableXsrfProtection false; exec bash" & \
+        elif command -v xterm >/dev/null 2>&1; then \
+          xterm -T "Dover - Streamlit Dashboard" -e "cd backend && uv run streamlit run DASHBOARD/dash_projeto_dover.py --server.port 8501 --server.enableCORS false --server.enableXsrfProtection false; bash" & \
+        else \
+          echo "⚠️  Terminal gráfico não encontrado. Execute manualmente:"; \
+          echo "   cd backend && uv run streamlit run DASHBOARD/dash_projeto_dover.py --server.port 8501"; \
+        fi; \
+      else echo "❌ ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "❌ backend/DASHBOARD/dash_projeto_dover.py não encontrado"; exit 1; fi
+    @sleep 2
+    @echo ""
+    @echo "⚛️  Iniciando React Frontend..."
+    @if [ -f "frontend/package.json" ]; then \
+      if command -v gnome-terminal >/dev/null 2>&1; then \
+        gnome-terminal --title="Dover - React Frontend" -- bash -c "cd frontend && npm start; exec bash" & \
+      elif command -v xterm >/dev/null 2>&1; then \
+        xterm -T "Dover - React Frontend" -e "cd frontend && npm start; bash" & \
+      else \
+        echo "⚠️  Terminal gráfico não encontrado. Execute manualmente:"; \
+        echo "   cd frontend && npm start"; \
+      fi; \
+    else echo "❌ frontend/package.json não encontrado"; exit 1; fi
+    @echo ""
+    @echo "✅ Dashboard iniciado!"
+    @echo ""
+    @echo "📱 URLs disponíveis:"
+    @echo "   Streamlit: http://localhost:8501"
+    @echo "   React:     http://localhost:3000"
+    @echo "   Integrado: http://localhost:3000 (Visão Geral)"
+    @echo ""
+    @echo "💡 Acesse http://localhost:3000 e clique em 'Visão Geral' para ver o dashboard integrado"
+
+stop-dashboard:
+    @echo "🛑 Parando Dashboard Dover..."
+    @echo ""
+    @echo "Parando processos Streamlit..."
+    @pkill -f "streamlit run" || echo "Nenhum processo Streamlit encontrado"
+    @echo "Parando processos React..."
+    @pkill -f "npm start" || echo "Nenhum processo React encontrado"
+    @pkill -f "react-scripts start" || echo "Nenhum processo React Scripts encontrado"
+    @echo ""
+    @echo "✅ Dashboard parado!"
+
+# Aliases para compatibilidade
+dashboard-start: start-dashboard
+dashboard-dev: dev-dashboard
+dashboard-stop: stop-dashboard
+
+# ------------- Comandos de Teste -------------
+# Instala dependências de teste
+test-install:
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "📦 Instalando dependências de teste..."; \
+        uv sync --extra test; \
+        echo "✅ Dependências de teste instaladas!"; \
+      else echo "❌ ERRO: UV não encontrado. Instale com: curl -LsSf https://astral.sh/uv/install.sh | sh"; exit 1; fi; \
+    else echo "❌ backend/pyproject.toml não encontrado"; exit 1; fi
+
+# Executa todos os testes
+test: test-install
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "🧪 Executando todos os testes..."; \
+        uv run pytest; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "❌ backend/pyproject.toml não encontrado"; exit 1; fi
+
+# Executa apenas testes de autenticação
+test-auth: test-install
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "🔐 Executando testes de autenticação..."; \
+        uv run pytest test/test_auth_*.py -v; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "❌ backend/pyproject.toml não encontrado"; exit 1; fi
+
+# Executa testes com cobertura de código
+test-coverage: test-install
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "📊 Executando testes com cobertura..."; \
+        uv run coverage run -m pytest; \
+        echo ""; \
+        echo "📈 Relatório de cobertura:"; \
+        uv run coverage report; \
+        echo ""; \
+        echo "💡 Para relatório HTML: just test-coverage-html"; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "❌ backend/pyproject.toml não encontrado"; exit 1; fi
+
+# Gera relatório HTML de cobertura
+test-coverage-html: test-install
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "📊 Gerando relatório HTML de cobertura..."; \
+        uv run coverage run -m pytest; \
+        uv run coverage html; \
+        echo ""; \
+        echo "✅ Relatório HTML gerado em: backend/htmlcov/index.html"; \
+        if command -v python >/dev/null 2>&1; then \
+          echo "🌐 Abrindo relatório no navegador..."; \
+          python -c "import webbrowser; webbrowser.open('htmlcov/index.html')" || true; \
+        fi; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "❌ backend/pyproject.toml não encontrado"; exit 1; fi
+
+# Executa testes em modo watch (reexecuta quando arquivos mudam)
+test-watch: test-install
+    @if [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "👀 Executando testes em modo watch..."; \
+        echo "💡 Pressione Ctrl+C para parar"; \
+        uv run pytest-watch --runner="uv run pytest"; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "❌ backend/pyproject.toml não encontrado"; exit 1; fi
+
+# Executa testes específicos por padrão
+test-pattern pattern="": test-install
+    @if [ -n "{{pattern}}" ] && [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "🔍 Executando testes com padrão: {{pattern}}"; \
+        uv run pytest -k "{{pattern}}" -v; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "⚠ Especifique um padrão: just test-pattern pattern=test_login"; fi
+
+# Executa teste específico por arquivo
+test-file file="": test-install
+    @if [ -n "{{file}}" ] && [ -f "backend/pyproject.toml" ]; then \
+      cd backend; \
+      if command -v uv >/dev/null 2>&1; then \
+        echo "📄 Executando testes do arquivo: {{file}}"; \
+        uv run pytest "{{file}}" -v; \
+      else echo "❌ ERRO: UV não encontrado"; exit 1; fi; \
+    else echo "⚠ Especifique um arquivo: just test-file file=test/test_auth_functions.py"; fi
+
+# Limpa arquivos de cache dos testes
+test-clean:
+    @echo "🧹 Limpando arquivos de cache dos testes..."
+    @find backend -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+    @find backend -name "*.pyc" -delete 2>/dev/null || true
+    @find backend -name ".pytest_cache" -type d -exec rm -rf {} + 2>/dev/null || true
+    @find backend -name ".coverage" -delete 2>/dev/null || true
+    @find backend -name "htmlcov" -type d -exec rm -rf {} + 2>/dev/null || true
+    @echo "✅ Cache dos testes limpo!"
+
+# Valida a estrutura dos testes
+test-validate:
+    @echo "🔍 Validando estrutura dos testes..."
+    @if [ -d "backend/test" ]; then \
+      echo "✅ Pasta test/ existe"; \
+      if [ -f "backend/test/__init__.py" ]; then echo "✅ __init__.py existe"; else echo "❌ __init__.py não encontrado"; fi; \
+      if [ -f "backend/test/conftest.py" ]; then echo "✅ conftest.py existe"; else echo "❌ conftest.py não encontrado"; fi; \
+      echo "📁 Arquivos de teste encontrados:"; \
+      find backend/test -name "test_*.py" -exec basename {} \; | sort; \
+    else echo "❌ Pasta backend/test não encontrada"; fi
+
+# Aliases para compatibilidade
+tests: test
+test-all: test
+coverage: test-coverage

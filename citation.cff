@@ -1,0 +1,29 @@
+message: Please cite this software using these metadata.
+title: Dover
+authors:
+  - family-names: Gaspar Isidorio Filgueira
+    given-names: Arthur
+  - family-names: Henrique Nakazato Amancio
+    given-names: Gabriel 
+  - family-names: Kevin Estrela da Silva
+    given-names: Matheus
+  - family-names: Ohasi Naskio Abico
+    given-names: Yuji
+  - family-names: Matheus Costa 
+    given-names:  Matheus
+  - family-names: Gabriel Brasil 
+    given-names: Gabriel
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Borges Ramos
+    given-names: Joyce
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Vilela Cardoso
+    given-names: Leonardo
+keywords:
+  - ERP
+  - Controle de Estoque
+repository-code: https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2025-2-e4-infra-t2-dover/tree/main
+version: 1.0.0
+date-released: 2025-12-08

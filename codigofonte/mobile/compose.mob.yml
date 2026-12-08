@@ -1,0 +1,38 @@
+name: dover-erp
+
+services:
+  mobile:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      target: dev
+    working_dir: /app
+    env_file:
+      - ../.env # Lê o .env da pasta codigofonte
+    environment:
+      # Variáveis específicas do Expo/React Native
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=${EXPO_DEVTOOLS_LISTEN_ADDRESS:-0.0.0.0}
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME:-host.docker.internal}
+      - EXPO_NO_INTERACTIVE=${EXPO_NO_INTERACTIVE:-1}
+      - CI=${CI:-1}
+      # Hot reload
+      - CHOKIDAR_USEPOLLING=${CHOKIDAR_USEPOLLING:-1}
+      - WATCHPACK_POLLING=${WATCHPACK_POLLING:-true}
+      # API URL
+      - EXPO_PUBLIC_API_URL=${DEV_API_URL:-http://localhost:8000}
+    command: npx expo start --host 0.0.0.0 --port 19000
+    ports:
+      - "${MOBILE_PORT:-19000}:19000"
+      - "19001:19001"
+      - "19002:19002"
+      - "8081:8081"
+    volumes:
+      - ./:/app
+      - /app/node_modules
+      - /app/.expo
+    restart: unless-stopped
+    networks: [dover-net]
+
+networks:
+  dover-net:
+    external: true

@@ -1,0 +1,284 @@
+# 📦 QUERIES GRAPHQL PLAYGROUND - PEDIDOS DOVER
+# Use estas queries no GraphQL Playground: http://localhost:8000/graphql
+
+# ========================================
+# 1. BUSCAR TODOS OS PEDIDOS
+# ========================================
+query BuscarTodosPedidos {
+  orders {
+    id
+    numeroPedido
+    idUsuario
+    dataPedido
+    status
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+  }
+}
+
+# ========================================
+# 2. BUSCAR PEDIDOS COM LIMITE
+# ========================================
+query BuscarPedidosLimitados {
+  orders {
+    id
+    numeroPedido
+    status
+    valorTotal
+    dataPedido
+  }
+}
+
+# ========================================
+# 3. BUSCAR PEDIDO ESPECÍFICO POR NÚMERO
+# ========================================
+query BuscarPedidoPorNumero($numeroPedido: String!) {
+  pedidoPorNumero(numeroPedido: $numeroPedido) {
+    id
+    numeroPedido
+    idUsuario
+    dataPedido
+    status
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+  }
+}
+
+# Variáveis para a query acima:
+# {
+#   "numeroPedido": "PED-2025001"
+# }
+
+# ========================================
+# 4. BUSCAR PEDIDOS POR STATUS
+# ========================================
+query BuscarPedidosPorStatus($status: String!) {
+  ordersByStatus(status: $status) {
+    id
+    numeroPedido
+    idUsuario
+    status
+    valorTotal
+    dataPedido
+  }
+}
+
+# Variáveis para a query acima:
+# {
+#   "status": "Processando"
+# }
+
+# ========================================
+# 5. BUSCAR PEDIDOS POR USUÁRIO
+# ========================================
+query BuscarPedidosPorUsuario($idUsuario: String!) {
+  pedidosPorUsuario(idUsuario: $idUsuario) {
+    id
+    numeroPedido
+    status
+    valorTotal
+    dataPedido
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+  }
+}
+
+# Variáveis para a query acima:
+# {
+#   "idUsuario": "65e23c7b2e3f4a5b6c7d8e9f"
+# }
+
+# ========================================
+# 6. BUSCAR PEDIDOS POR CIDADE
+# ========================================
+query BuscarPedidosPorCidade($cidade: String!) {
+  pedidosPorCidade(cidade: $cidade) {
+    id
+    numeroPedido
+    status
+    valorTotal
+    enderecoEntrega {
+      cidade
+      estado
+      rua
+    }
+  }
+}
+
+# Variáveis para a query acima:
+# {
+#   "cidade": "Belo Horizonte"
+# }
+
+# ========================================
+# 7. BUSCAR PEDIDOS POR FAIXA DE VALOR
+# ========================================
+query BuscarPedidosPorValor($minValor: Float!, $maxValor: Float!) {
+  pedidosPorValorTotal(minValor: $minValor, maxValor: $maxValor) {
+    id
+    numeroPedido
+    status
+    valorTotal
+    dataPedido
+  }
+}
+
+# Variáveis para a query acima:
+# {
+#   "minValor": 500.0,
+#   "maxValor": 1000.0
+# }
+
+# ========================================
+# 8. QUERY COMPLETA PARA DASHBOARD
+# ========================================
+query DadosCompletosParaDashboard {
+  orders {
+    id
+    numeroPedido
+    idUsuario
+    dataPedido
+    status
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+  }
+}
+
+# ========================================
+# 9. QUERY RESUMIDA PARA LISTAGEM
+# ========================================
+query ResumoParaListagem {
+  orders {
+    id
+    numeroPedido
+    status
+    valorTotal
+    dataPedido
+    enderecoEntrega {
+      cidade
+      estado
+    }
+  }
+}
+
+# ========================================
+# 10. QUERY PARA ANÁLISE DE PRODUTOS
+# ========================================
+query AnaliseDeItens {
+  orders {
+    numeroPedido
+    status
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    valorTotal
+  }
+}
+
+# ========================================
+# MUTATIONS (CRIAR/ATUALIZAR PEDIDOS)
+# ========================================
+
+# 11. CRIAR NOVO PEDIDO
+mutation CriarNovoPedido($input: PedidoAprimoradoInputType!) {
+  criarPedidoAprimorado(input: $input) {
+    id
+    numeroPedido
+    status
+    valorTotal
+    dataPedido
+  }
+}
+
+# Variáveis para a mutation acima:
+# {
+#   "input": {
+#     "idUsuario": "65e23c7b2e3f4a5b6c7d8e9f",
+#     "status": "Pendente",
+#     "itens": [
+#       {
+#         "nomeProduto": "Produto Teste",
+#         "quantidade": 2,
+#         "precoUnitario": 199.99
+#       }
+#     ],
+#     "enderecoEntrega": {
+#       "rua": "Rua Teste, 456",
+#       "cidade": "São Paulo",
+#       "estado": "SP",
+#       "cep": "01234-567"
+#     }
+#   }
+# }
+
+# ========================================
+# QUERIES DE TESTE RÁPIDO
+# ========================================
+
+# 12. TESTE BÁSICO DE CONEXÃO
+query TesteConexao {
+  orders {
+    id
+    numeroPedido
+  }
+}
+
+# 13. CONTAGEM DE PEDIDOS
+query ContagemPedidos {
+  orders {
+    id
+  }
+}
+
+# 14. VERIFICAR ESTRUTURA DOS DADOS
+query VerificarEstrutura {
+  orders {
+    id
+    numeroPedido
+    idUsuario
+    dataPedido
+    status
+    valorTotal
+    itens {
+      nomeProduto
+    }
+    enderecoEntrega {
+      cidade
+    }
+  }
+}

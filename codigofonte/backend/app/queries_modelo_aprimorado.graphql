@@ -1,0 +1,314 @@
+# 🚀 QUERIES PARA O MODELO APRIMORADO - BASEADO NO SEU EXEMPLO JSON
+
+# ========== QUERIES PARA BUSCAR PEDIDOS ==========
+
+# 1. BUSCAR TODOS OS PEDIDOS (COM NOVOS CAMPOS)
+query TodosOsPedidosAprimorados {
+  orders {
+    id
+    # Novos campos baseados no seu exemplo
+    numeroPedido
+    idUsuario
+    dataPedido
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+    # Campos originais (para compatibilidade)
+    user_id
+    total_amount
+    status
+    created_at
+    updated_at
+  }
+}
+
+# 2. BUSCAR PEDIDO ESPECÍFICO PELO SEU EXEMPLO
+query BuscarPedidoExemplo {
+  order(id: "68c572055e56b0b77b452233") {
+    id
+    numeroPedido
+    idUsuario
+    dataPedido
+    status
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+  }
+}
+
+# 3. BUSCAR POR NÚMERO DO PEDIDO (NOVA FUNCIONALIDADE)
+query BuscarPorNumeroPedido {
+  pedidoPorNumero(numeroPedido: "PED-2025001") {
+    id
+    numeroPedido
+    idUsuario
+    valorTotal
+    status
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      cidade
+      estado
+    }
+  }
+}
+
+# 4. BUSCAR PEDIDOS POR USUÁRIO (NOVO FORMATO)
+query PedidosPorUsuarioAprimorado {
+  pedidosPorUsuario(idUsuario: "65e23c7b2e3f4a5b6c7d8e9f") {
+    id
+    numeroPedido
+    valorTotal
+    status
+    dataPedido
+    itens {
+      nomeProduto
+      quantidade
+    }
+    enderecoEntrega {
+      cidade
+      cep
+    }
+  }
+}
+
+# 5. BUSCAR PEDIDOS POR CIDADE DE ENTREGA (NOVA FUNCIONALIDADE)
+query PedidosPorCidade {
+  pedidosPorCidade(cidade: "Belo Horizonte") {
+    id
+    numeroPedido
+    idUsuario
+    valorTotal
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+    itens {
+      nomeProduto
+      precoUnitario
+    }
+  }
+}
+
+# 6. BUSCAR PEDIDOS POR FAIXA DE VALOR (NOVO FORMATO)
+query PedidosPorValorTotal {
+  pedidosPorValorTotal(minValor: 900.0, maxValor: 1000.0) {
+    id
+    numeroPedido
+    idUsuario
+    valorTotal
+    status
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+  }
+}
+
+# ========== QUERY COMBINADA COMPLETA ==========
+
+# 7. RELATÓRIO COMPLETO COM TODOS OS FORMATOS
+query RelatorioCompletoAprimorado {
+  # Todos os pedidos com novos campos
+  todosPedidos: orders {
+    id
+    numeroPedido
+    idUsuario
+    valorTotal
+    status
+    enderecoEntrega {
+      cidade
+      estado
+    }
+  }
+
+  # Pedido específico do exemplo
+  pedidoExemplo: order(id: "68c572055e56b0b77b452233") {
+    numeroPedido
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+  }
+
+  # Pedidos de Belo Horizonte
+  pedidosBH: pedidosPorCidade(cidade: "Belo Horizonte") {
+    numeroPedido
+    valorTotal
+    enderecoEntrega {
+      rua
+      cep
+    }
+  }
+
+  # Pedidos do usuário do exemplo
+  pedidosUsuario: pedidosPorUsuario(idUsuario: "65e23c7b2e3f4a5b6c7d8e9f") {
+    numeroPedido
+    valorTotal
+    status
+  }
+}
+
+# ========== MUTATIONS PARA CRIAR PEDIDOS ==========
+
+# 8. CRIAR PEDIDO NO NOVO FORMATO (BASEADO NO SEU EXEMPLO)
+mutation CriarPedidoExemplo {
+  criarPedidoAprimorado(
+    input: {
+      numeroPedido: "PED-2025002"
+      idUsuario: "65e23c7b2e3f4a5b6c7d8e9f"
+      status: "Processando"
+      itens: [
+        {
+          nomeProduto: "Teclado Mecânico HyperX Alloy Origins Core"
+          quantidade: 1
+          precoUnitario: 599.90
+        }
+        {
+          nomeProduto: "Mouse Gamer Logitech G502 HERO"
+          quantidade: 1
+          precoUnitario: 349.99
+        }
+      ]
+      enderecoEntrega: {
+        rua: "Rua das Flores, 123"
+        cidade: "Belo Horizonte"
+        estado: "MG"
+        cep: "30123-456"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+    valorTotal
+    status
+    itens {
+      nomeProduto
+      quantidade
+      precoUnitario
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+  }
+}
+
+# ========== COMO USAR ==========
+
+# PASSO 1: Inicie sua API
+# cd codigofonte/backend
+# uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# PASSO 2: Acesse o GraphQL Playground
+# http://localhost:8000/graphql
+
+# PASSO 3: Cole uma das queries acima no painel esquerdo
+
+# PASSO 4: Execute com Ctrl+Enter ou clique no botão ▶️
+
+# PASSO 5: Veja os dados estruturados conforme seu exemplo JSON!
+
+# ========== EXEMPLOS DE RESPOSTA ESPERADA ==========
+
+# Para "TodosOsPedidosAprimorados", você verá algo como:
+# {
+#   "data": {
+#     "orders": [
+#       {
+#         "id": "68c572055e56b0b77b452233",
+#         "numeroPedido": "PED-2025001",
+#         "idUsuario": "65e23c7b2e3f4a5b6c7d8e9f",
+#         "dataPedido": "2025-07-20T10:30:00Z",
+#         "valorTotal": 949.89,
+#         "itens": [
+#           {
+#             "nomeProduto": "Teclado Mecânico HyperX Alloy Origins Core",
+#             "quantidade": 1,
+#             "precoUnitario": 599.9
+#           },
+#           {
+#             "nomeProduto": "Mouse Gamer Logitech G502 HERO",
+#             "quantidade": 1,
+#             "precoUnitario": 349.99
+#           }
+#         ],
+#         "enderecoEntrega": {
+#           "rua": "Rua das Flores, 123",
+#           "cidade": "Belo Horizonte",
+#           "estado": "MG",
+#           "cep": "30123-456"
+#         },
+#         "status": "Processando"
+#       }
+#     ]
+#   }
+# }
+
+# ========== VANTAGENS DO NOVO MODELO ==========
+
+# ✅ Campos específicos para produtos (nomeProduto, quantidade, precoUnitario)
+# ✅ Endereço estruturado com todos os campos
+# ✅ Número do pedido legível (PED-2025001)
+# ✅ Compatibilidade com dados existentes
+# ✅ Queries mais intuitivas e organizadas
+# ✅ Facilita relatórios e análises
+# ✅ Alinhado com seu exemplo JSON real
+
+# ========== QUERIES DE COMPATIBILIDADE ==========
+
+# Suas queries antigas continuam funcionando:
+query QuerysAntigasFuncionam {
+  orders {
+    id
+    user_id
+    products
+    total_amount
+    status
+  }
+}
+
+# Mas agora você também tem acesso aos novos campos:
+query NovosCamposDisponiveis {
+  orders {
+    id
+    numeroPedido
+    idUsuario
+    valorTotal
+    itens {
+      nomeProduto
+      quantidade
+    }
+    enderecoEntrega {
+      cidade
+    }
+  }
+}

@@ -1,0 +1,189 @@
+# Exemplos de Mutations de Usuários - Sistema Dover ERP
+
+# ====================================================================
+# CRIAR NOVO USUÁRIO
+# ====================================================================
+
+mutation CreateUser {
+  createUser(
+    input: { name: "Maria Santos", email: "maria@exemplo.com", age: 25 }
+  ) {
+    id
+    name
+    email
+    age
+    role
+    is_active
+    created_at
+  }
+}
+
+# ====================================================================
+# CRIAR USUÁRIO COM VARIÁVEIS
+# ====================================================================
+
+mutation CreateUserWithVariables($input: UserInputType!) {
+  createUser(input: $input) {
+    id
+    name
+    email
+    age
+    role
+    created_at
+  }
+}
+
+# Variáveis:
+# {
+#   "input": {
+#     "name": "Pedro Oliveira",
+#     "email": "pedro@exemplo.com",
+#     "age": 28
+#   }
+# }
+
+# ====================================================================
+# ATUALIZAR USUÁRIO
+# ====================================================================
+
+mutation UpdateUser {
+  updateUser(
+    id: "60f7b3b3b3b3b3b3b3b3b3b3"
+    input: { name: "Maria Santos Silva", age: 26 }
+  ) {
+    id
+    name
+    email
+    age
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR USUÁRIO COM VARIÁVEIS
+# ====================================================================
+
+mutation UpdateUserWithVariables($id: String!, $input: UserInputType!) {
+  updateUser(id: $id, input: $input) {
+    id
+    name
+    email
+    age
+    updated_at
+  }
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b3",
+#   "input": {
+#     "name": "João Silva Santos",
+#     "age": 31
+#   }
+# }
+
+# ====================================================================
+# ATUALIZAR APENAS NOME
+# ====================================================================
+
+mutation UpdateUserName {
+  updateUser(
+    id: "60f7b3b3b3b3b3b3b3b3b3b3"
+    input: { name: "Nome Atualizado" }
+  ) {
+    id
+    name
+    email
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR APENAS IDADE
+# ====================================================================
+
+mutation UpdateUserAge {
+  updateUser(id: "60f7b3b3b3b3b3b3b3b3b3b3", input: { age: 35 }) {
+    id
+    name
+    age
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR EMAIL
+# ====================================================================
+
+mutation UpdateUserEmail {
+  updateUser(
+    id: "60f7b3b3b3b3b3b3b3b3b3b3"
+    input: { email: "novoemail@exemplo.com" }
+  ) {
+    id
+    name
+    email
+    updated_at
+  }
+}
+
+# ====================================================================
+# REMOVER USUÁRIO
+# ====================================================================
+
+mutation DeleteUser {
+  deleteUser(id: "60f7b3b3b3b3b3b3b3b3b3b3")
+}
+
+# ====================================================================
+# REMOVER USUÁRIO COM VARIÁVEIS
+# ====================================================================
+
+mutation DeleteUserWithVariables($id: String!) {
+  deleteUser(id: $id)
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b3"
+# }
+
+# ====================================================================
+# TESTE DE CRIAÇÃO COM EMAIL DUPLICADO
+# ====================================================================
+
+mutation CreateUserDuplicateEmail {
+  createUser(input: { name: "Outro Usuário", email: "maria@exemplo.com" }) {
+    id
+    name
+    email
+  }
+}
+
+# Esperado: Erro de email já cadastrado
+
+# ====================================================================
+# TESTE DE ATUALIZAÇÃO DE USUÁRIO INEXISTENTE
+# ====================================================================
+
+mutation UpdateNonExistentUser {
+  updateUser(
+    id: "000000000000000000000000"
+    input: { name: "Usuário Inexistente" }
+  ) {
+    id
+    name
+  }
+}
+
+# Esperado: Retorna null (usuário não encontrado)
+
+# ====================================================================
+# TESTE DE REMOÇÃO DE USUÁRIO INEXISTENTE
+# ====================================================================
+
+mutation DeleteNonExistentUser {
+  deleteUser(id: "000000000000000000000000")
+}
+
+# Esperado: Retorna false (usuário não encontrado)

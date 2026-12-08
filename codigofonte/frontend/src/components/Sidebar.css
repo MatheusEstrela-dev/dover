@@ -1,0 +1,184 @@
+/* =================================================================
+   SIDEBAR (TEMA ESCURO)
+   ================================================================= */
+.sidebar {
+  width: 260px;
+  background-color: #0d1b2a; /* Cor de fundo mais escura que o conteúdo */
+  color: #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.03);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* --- Cabeçalho e Logo --- */
+.sidebar-header {
+  padding: 1.5rem 1.5rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.logo-icon {
+  font-size: 1.75rem;
+  color: #45b7d1; /* Cor destaque */
+}
+
+/* --- Menu de Navegação --- */
+.nav-menu {
+  flex: 1; /* Faz o menu crescer e empurra o footer para baixo */
+  overflow-y: auto;
+  padding: 1rem 0;
+}
+.nav-section {
+  margin-bottom: 1.5rem;
+}
+.nav-section-title {
+  padding: 0 1.5rem 0.5rem 1.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6b7280; /* Cinza */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  margin: 0.1rem 1rem;
+  border-radius: 6px;
+  color: #adb5bd; /* Cor padrão do item */
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.nav-item:hover {
+  background-color: #1f2937;
+  color: #ffffff;
+}
+.nav-item.active {
+  background-color: #45b7d1;
+  color: #0d1b2a; /* Cor escura do fundo */
+  font-weight: 600;
+}
+/* Item 'Live' */
+.nav-item.live {
+  color: #64ffda; /* Cor ciano/verde (do login) */
+}
+.nav-item.live:hover {
+  color: #0d1b2a;
+  background-color: #64ffda;
+}
+.nav-item.live.active {
+   background-color: #64ffda;
+   color: #0d1b2a;
+}
+
+
+.nav-icon {
+  font-size: 1.1rem;
+}
+
+/* Badges (ex: Live, FAQ) */
+.badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+.badge.live {
+  background-color: rgba(220, 38, 38, 0.2); /* Fundo vermelho */
+  color: #f87171; /* Texto vermelho */
+  .nav-item.live:hover & {
+     background-color: #0d1b2a;
+     color: #64ffda;
+  }
+}
+.badge.faq {
+  background-color: rgba(59, 130, 246, 0.2); /* Fundo azul */
+  color: #93c5fd; /* Texto azul */
+}
+
+/* =================================================================
+   FOOTER DA SIDEBAR (COM PERFIL DE USUÁRIO)
+   ================================================================= */
+.sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* --- Estilos do Perfil do Usuário (Novo) --- */
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  background-color: #1f2937;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #45b7d1; /* Cor padrão do avatar */
+  color: #0d1b2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.user-profile-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Para o text-overflow funcionar */
+}
+
+.user-profile-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-profile-email {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Botão Sair (Ajustado) --- */
+.logout-button.nav-item {
+  margin: 0; /* Remove a margem do nav-item padrão */
+  color: #adb5bd;
+}
+.logout-button.nav-item:hover {
+  background-color: #ef4444; /* Vermelho ao passar o mouse */
+  color: #ffffff;
+}

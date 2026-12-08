@@ -1,0 +1,137 @@
+x-env: &default-env
+  env_file:
+    - ./.env
+  environment:
+    - PROJECT_NAME=${PROJECT_NAME:-Dover}
+    - ENVIRONMENT=${ENVIRONMENT:-development}
+    - DEBUG=${DEBUG:-true}
+
+services:
+  backend:
+    profiles: ["dev"]
+    container_name: dover-backend
+    <<: *default-env
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    working_dir: /app
+    ports:
+      - "${API_PORT:-8000}:8000"
+      - "${STREAMLIT_PORT:-8501}:8501"
+    environment:
+      - FASTAPI_HOST=${FASTAPI_HOST:-0.0.0.0}
+      - FASTAPI_PORT=${FASTAPI_PORT:-8000}
+      - FASTAPI_RELOAD=${FASTAPI_RELOAD:-true}
+      - DATABASE_TYPE=${DATABASE_TYPE:-azure}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://db:27017/dover_dev}
+      - MONGODB_DATABASE=${MONGODB_DATABASE:-dover_dev}
+      - MONGO_URI=${MONGO_URI}
+      - MONGODB_AZURE_URL=${MONGODB_AZURE_URL}
+      - MONGODB_AZURE_DATABASE=${MONGODB_AZURE_DATABASE:-Dover}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://localhost:19000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - STREAMLIT_AUTO_START=${STREAMLIT_AUTO_START:-true}
+      - STREAMLIT_PORT=${STREAMLIT_PORT:-8501}
+      - STREAMLIT_HOST=${STREAMLIT_HOST:-0.0.0.0}
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+    command: uvicorn app.main:app --host ${FASTAPI_HOST:-0.0.0.0} --port ${FASTAPI_PORT:-8000} --reload
+    restart: unless-stopped
+    depends_on:
+      - db
+    networks:
+      - dover-net
+
+  frontend:
+    profiles: ["dev"]
+    container_name: dover-frontend
+    <<: *default-env
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    working_dir: /app
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      - REACT_APP_API_URL=${REACT_APP_API_URL_DOCKER:-http://backend:8000}
+      - REACT_APP_ENVIRONMENT=${ENVIRONMENT:-development}
+      - REACT_APP_DEBUG=${DEBUG:-true}
+      - WATCHPACK_POLLING=${WATCHPACK_POLLING:-true}
+      - CHOKIDAR_USEPOLLING=${CHOKIDAR_USEPOLLING:-1}
+      - HOST=0.0.0.0
+      - PORT=3000
+      - BROWSER=none
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm start
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - dover-net
+
+  mobile:
+    profiles: ["dev"]
+    container_name: dover-mobile
+    <<: *default-env
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+      target: dev
+    working_dir: /app
+    ports:
+      - "${MOBILE_PORT:-19000}:19000"
+      - "19001:19001"
+      - "19002:19002"
+      - "8081:8081"
+      - "8002:8002"
+    environment:
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - CHOKIDAR_USEPOLLING=1
+      - WATCHPACK_POLLING=true
+      - REACT_APP_API_URL=http://192.168.0.13:8000
+    volumes:
+      - ./mobile:/app
+      - mobile_node_modules:/app/node_modules
+      - /app/.expo
+    command: npx expo start --host lan --port 19000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - dover-net
+
+  db:
+    profiles: ["dev"]
+    image: mongo:7
+    container_name: dover-db
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=${MONGODB_DATABASE:-dover_dev}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - dover-net
+
+networks:
+  dover-net:
+    external: true
+    name: dover-net
+
+volumes:
+  mongo_data:
+    name: ${COMPOSE_PROJECT_NAME:-dover}_mongo_data
+  mobile_node_modules:
+    name: ${COMPOSE_PROJECT_NAME:-dover}_mobile_node_modules

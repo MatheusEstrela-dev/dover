@@ -1,0 +1,953 @@
+{
+  "info": {
+    "name": "Dover API - Testes Completos de Autenticação",
+    "_postman_id": "dover-auth-tests-2024",
+    "description": "Collection completa para validação do sistema de autenticação Dover com todos os endpoints e cenários de teste",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_user_username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_user_email",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Autenticação Básica",
+      "item": [
+        {
+          "name": "1. Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Validações de resposta",
+                  "pm.test(\"✅ Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Token está presente\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"access_token\");",
+                  "    pm.expect(jsonData.access_token).to.be.a(\"string\");",
+                  "    pm.expect(jsonData.access_token.length).to.be.above(50);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Token type é bearer\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "",
+                  "// Salvar token para próximas requisições",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"admin_token\", jsonData.access_token);",
+                  "    console.log(\"🔑 Admin token salvo:\", jsonData.access_token.substring(0,20) + \"...\");",
+                  "} else {",
+                  "    console.error(\"❌ Login admin falhou:\", pm.response.code, pm.response.text());",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Login OAuth2 (Token Endpoint)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "admin",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "admin123",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/token",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "token"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ OAuth2 login funciona\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Token OAuth2 válido\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"access_token\");",
+                  "    pm.expect(jsonData.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "",
+                  "console.log(\"🔄 Teste OAuth2 endpoint concluído\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Obter Perfil Admin (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Perfil obtido com sucesso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Role é admin\", function () {",
+                  "        pm.expect(jsonData.role).to.eql(\"admin\");",
+                  "    });",
+                  "    ",
+                  "    pm.test(\"✅ Campos obrigatórios presentes\", function () {",
+                  "        pm.expect(jsonData).to.have.property(\"id\");",
+                  "        pm.expect(jsonData).to.have.property(\"name\");",
+                  "        pm.expect(jsonData).to.have.property(\"email\");",
+                  "        pm.expect(jsonData).to.have.property(\"username\");",
+                  "        pm.expect(jsonData).to.have.property(\"is_active\");",
+                  "        pm.expect(jsonData).to.have.property(\"created_at\");",
+                  "    });",
+                  "    ",
+                  "    pm.test(\"✅ Usuário está ativo\", function () {",
+                  "        pm.expect(jsonData.is_active).to.be.true;",
+                  "    });",
+                  "    ",
+                  "    pm.test(\"✅ Senha não retornada\", function () {",
+                  "        pm.expect(jsonData).to.not.have.property(\"password\");",
+                  "        pm.expect(jsonData).to.not.have.property(\"hashed_password\");",
+                  "    });",
+                  "    ",
+                  "    console.log(\"👤 Admin:\", jsonData.username, \"(\", jsonData.email, \")\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "👥 Gerenciamento de Usuários",
+      "item": [
+        {
+          "name": "1. Registrar Usuário Teste",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuário Teste {{$randomFirstName}} {{$randomLastName}}\",\n  \"email\": \"teste_{{$timestamp}}_{{$randomInt}}@dover.com\",\n  \"username\": \"teste_{{$timestamp}}\",\n  \"password\": \"teste123\",\n  \"age\": {{$randomInt}},\n  \"role\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Usuário criado (201)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Dados do usuário retornados\", function () {",
+                  "        pm.expect(jsonData).to.have.property(\"id\");",
+                  "        pm.expect(jsonData).to.have.property(\"name\");",
+                  "        pm.expect(jsonData).to.have.property(\"email\");",
+                  "        pm.expect(jsonData).to.have.property(\"username\");",
+                  "        pm.expect(jsonData.role).to.eql(\"user\");",
+                  "    });",
+                  "    ",
+                  "    pm.test(\"✅ Senhas não retornadas\", function () {",
+                  "        pm.expect(jsonData).to.not.have.property(\"password\");",
+                  "        pm.expect(jsonData).to.not.have.property(\"hashed_password\");",
+                  "    });",
+                  "    ",
+                  "    // Salvar dados do usuário teste",
+                  "    pm.collectionVariables.set(\"test_user_id\", jsonData.id);",
+                  "    pm.collectionVariables.set(\"test_user_username\", jsonData.username);",
+                  "    pm.collectionVariables.set(\"test_user_email\", jsonData.email);",
+                  "    ",
+                  "    console.log(\"👤 Usuário criado:\", jsonData.username, \"(\", jsonData.email, \")\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Login Usuário Teste",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{test_user_username}}\",\n  \"password\": \"teste123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Login usuário comum OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Token de usuário gerado\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"access_token\");",
+                  "    pm.expect(jsonData.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "",
+                  "// Salvar token do usuário",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"user_token\", jsonData.access_token);",
+                  "    console.log(\"🔑 Token usuário salvo para:\", pm.collectionVariables.get(\"test_user_username\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Listar Todos Usuários (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/users",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Lista obtida (Admin)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Lista é array\", function () {",
+                  "        pm.expect(jsonData).to.be.an('array');",
+                  "        pm.expect(jsonData.length).to.be.at.least(1);",
+                  "    });",
+                  "    ",
+                  "    pm.test(\"✅ Usuários têm campos corretos\", function () {",
+                  "        jsonData.forEach(user => {",
+                  "            pm.expect(user).to.have.property(\"id\");",
+                  "            pm.expect(user).to.have.property(\"username\");",
+                  "            pm.expect(user).to.have.property(\"role\");",
+                  "            pm.expect(user).to.not.have.property(\"password\");",
+                  "        });",
+                  "    });",
+                  "    ",
+                  "    console.log(\"👥 Total usuários:\", jsonData.length);",
+                  "    jsonData.forEach((user, i) => {",
+                  "        console.log(`${i+1}. ${user.username} (${user.email}) - ${user.role}`);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Alterar Status Usuário (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/users/{{test_user_id}}/toggle-status",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "users", "{{test_user_id}}", "toggle-status"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Status alterado\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Resposta contém mensagem e usuário\", function () {",
+                  "        pm.expect(jsonData).to.have.property(\"message\");",
+                  "        pm.expect(jsonData).to.have.property(\"user\");",
+                  "    });",
+                  "    ",
+                  "    console.log(\"🔄\", jsonData.message);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Alterar Role Usuário (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\"admin\""
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/users/{{test_user_id}}/role",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "users", "{{test_user_id}}", "role"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Role alterado\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Usuário agora é admin\", function () {",
+                  "        pm.expect(jsonData.user.role).to.eql(\"admin\");",
+                  "    });",
+                  "    ",
+                  "    console.log(\"🔄\", jsonData.message);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🛡️ Rotas Protegidas",
+      "item": [
+        {
+          "name": "1. Rota Protegida Geral",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/protected",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "protected"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Acesso autorizado\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Resposta contém dados de autorização\", function () {",
+                  "        pm.expect(jsonData).to.have.property(\"message\");",
+                  "        pm.expect(jsonData).to.have.property(\"user\");",
+                  "        pm.expect(jsonData).to.have.property(\"role\");",
+                  "        pm.expect(jsonData).to.have.property(\"access_granted\");",
+                  "        pm.expect(jsonData.access_granted).to.be.true;",
+                  "    });",
+                  "    ",
+                  "    console.log(\"🛡️ Acesso protegido OK para:\", jsonData.user);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Área do Usuário",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/user-area",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "user-area"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Área do usuário acessível\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Mensagem de boas-vindas\", function () {",
+                  "        pm.expect(jsonData.message).to.include(\"usuário\");",
+                  "    });",
+                  "    ",
+                  "    console.log(\"👋\", jsonData.message);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Rota Admin (com Admin Token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/admin-only",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "admin-only"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Admin acessa rota exclusiva\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Mensagem de admin presente\", function () {",
+                  "        pm.expect(jsonData.message).to.include(\"administradores\");",
+                  "        pm.expect(jsonData.role).to.eql(\"admin\");",
+                  "    });",
+                  "    ",
+                  "    console.log(\"👑 Acesso admin OK:\", jsonData.user);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "❌ Testes de Erro",
+      "item": [
+        {
+          "name": "1. Login Inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"senhaerrada123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Login inválido rejeitado (401)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Mensagem de erro correta\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Credenciais inválidas\");",
+                  "});",
+                  "",
+                  "console.log(\"❌ Login inválido rejeitado corretamente\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Registro Duplicado (Email)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuário Duplicado\",\n  \"email\": \"{{test_user_email}}\",\n  \"username\": \"usuario_duplicado\",\n  \"password\": \"senha123\",\n  \"role\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Email duplicado rejeitado (400)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Mensagem de email em uso\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Email já está em uso\");",
+                  "});",
+                  "",
+                  "console.log(\"❌ Email duplicado rejeitado corretamente\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Usuário Tenta Acessar Rota Admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/admin-only",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "admin-only"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Acesso negado para usuário (403)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Mensagem de acesso negado\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Acesso negado\");",
+                  "});",
+                  "",
+                  "console.log(\"❌ Acesso admin negado para usuário comum\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Acesso Sem Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/protected",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "protected"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Sem token = Acesso negado (403)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Erro de autorização\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"detail\");",
+                  "});",
+                  "",
+                  "console.log(\"❌ Acesso sem token negado corretamente\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Token Inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer token_invalido_123"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Token inválido rejeitado (401)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"✅ Credenciais inválidas\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Credenciais inválidas\");",
+                  "});",
+                  "",
+                  "console.log(\"❌ Token inválido rejeitado corretamente\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔄 Testes Adicionais",
+      "item": [
+        {
+          "name": "1. Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Logout realizado\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"✅ Mensagem de logout\", function () {",
+                  "        pm.expect(jsonData.message).to.include(\"Logout realizado\");",
+                  "    });",
+                  "    ",
+                  "    console.log(\"👋\", jsonData.message);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Criar Múltiplos Usuários",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{$randomFirstName}} {{$randomLastName}}\",\n  \"email\": \"multi_{{$timestamp}}_{{$randomInt}}@dover.com\",\n  \"username\": \"multi_{{$randomUserName}}\",\n  \"password\": \"senha{{$randomInt}}\",\n  \"age\": {{$randomInt}},\n  \"role\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Usuário adicional criado\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    console.log(\"👤 Usuário adicional:\", jsonData.username, \"(\", jsonData.email, \")\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Validar Estrutura de Resposta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/users",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"✅ Estrutura de dados validada\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const users = pm.response.json();",
+                  "    ",
+                  "    pm.expect(users).to.be.an('array');",
+                  "    ",
+                  "    if (users.length > 0) {",
+                  "        const user = users[0];",
+                  "        ",
+                  "        // Campos obrigatórios",
+                  "        pm.expect(user).to.have.property('id');",
+                  "        pm.expect(user).to.have.property('name');",
+                  "        pm.expect(user).to.have.property('email');",
+                  "        pm.expect(user).to.have.property('username');",
+                  "        pm.expect(user).to.have.property('role');",
+                  "        pm.expect(user).to.have.property('is_active');",
+                  "        pm.expect(user).to.have.property('created_at');",
+                  "        ",
+                  "        // Campos que NÃO devem estar presentes",
+                  "        pm.expect(user).to.not.have.property('password');",
+                  "        pm.expect(user).to.not.have.property('hashed_password');",
+                  "        ",
+                  "        // Tipos corretos",
+                  "        pm.expect(user.id).to.be.a('string');",
+                  "        pm.expect(user.email).to.be.a('string');",
+                  "        pm.expect(user.is_active).to.be.a('boolean');",
+                  "        pm.expect(['admin', 'user']).to.include(user.role);",
+                  "    }",
+                  "});",
+                  "",
+                  "const users = pm.response.json();",
+                  "console.log(`📊 Validação estrutural OK para ${users.length} usuários`);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script global executado antes de cada requisição",
+          "console.log('🚀 Executando teste:', pm.info.requestName);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script global executado após cada requisição",
+          "const responseTime = pm.response.responseTime;",
+          "pm.test(`⚡ Tempo de resposta < 2000ms (atual: ${responseTime}ms)`, function () {",
+          "    pm.expect(responseTime).to.be.below(2000);",
+          "});",
+          "",
+          "// Log de status",
+          "if (pm.response.code >= 200 && pm.response.code < 300) {",
+          "    console.log(`✅ ${pm.info.requestName}: ${pm.response.code} (${responseTime}ms)`);",
+          "} else if (pm.response.code >= 400) {",
+          "    console.log(`❌ ${pm.info.requestName}: ${pm.response.code} (${responseTime}ms)`);",
+          "} else {",
+          "    console.log(`ℹ️ ${pm.info.requestName}: ${pm.response.code} (${responseTime}ms)`);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,640 @@
+# Exemplos Completos - Sistema Dover ERP
+# Este arquivo contém exemplos completos de todas as funcionalidades
+
+# ====================================================================
+# AUTENTICAÇÃO COMPLETA
+# ====================================================================
+
+# Login
+mutation Login {
+  login(input: { username: "admin@dover.com", password: "admin123" }) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      role
+      is_active
+    }
+  }
+}
+
+# Registro
+mutation Register {
+  register(
+    input: {
+      name: "João Silva"
+      email: "joao@exemplo.com"
+      username: "joao123"
+      password: "senha123"
+      age: 30
+      role: USER
+    }
+  ) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      username
+      role
+    }
+  }
+}
+
+# ====================================================================
+# GESTÃO COMPLETA DE USUÁRIOS
+# ====================================================================
+
+# Listar usuários
+query GetAllUsers {
+  users {
+    items {
+      id
+      name
+      email
+      username
+      age
+      role
+      is_active
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Criar usuário
+mutation CreateUser {
+  createUser(
+    input: { name: "Maria Santos", email: "maria@exemplo.com", age: 25 }
+  ) {
+    id
+    name
+    email
+    age
+    role
+    created_at
+  }
+}
+
+# Atualizar usuário
+mutation UpdateUser {
+  updateUser(
+    id: "60f7b3b3b3b3b3b3b3b3b3b3"
+    input: { name: "Maria Santos Silva", age: 26 }
+  ) {
+    id
+    name
+    email
+    age
+    updated_at
+  }
+}
+
+# ====================================================================
+# GESTÃO COMPLETA DE PRODUTOS
+# ====================================================================
+
+# Listar produtos
+query GetAllProducts {
+  products {
+    items {
+      id
+      name
+      description
+      price
+      category
+      stock
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Criar produto
+mutation CreateProduct {
+  createProduct(
+    input: {
+      name: "Ração Premium para Cães"
+      description: "Ração super premium para cães adultos"
+      price: 89.90
+      category: "Alimentação"
+      stock: 50
+    }
+  ) {
+    id
+    name
+    description
+    price
+    category
+    stock
+    created_at
+  }
+}
+
+# Atualizar produto
+mutation UpdateProduct {
+  updateProduct(
+    id: "60f7b3b3b3b3b3b3b3b3b3b4"
+    input: { price: 95.90, stock: 45 }
+  ) {
+    id
+    name
+    price
+    stock
+    updated_at
+  }
+}
+
+# ====================================================================
+# GESTÃO COMPLETA DE PEDIDOS
+# ====================================================================
+
+# Listar pedidos
+query GetAllOrders {
+  orders {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      user_id
+      products {
+        produto
+        preco
+        quantidade
+      }
+      enderecoEntrega {
+        rua
+        cidade
+        estado
+        cep
+      }
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Criar pedido
+mutation CreateOrder {
+  createOrder(
+    input: {
+      user_id: "60f7b3b3b3b3b3b3b3b3b3b3"
+      status: "PENDENTE"
+      products: [
+        { produto_id: "60f7b3b3b3b3b3b3b3b3b3b4", quantidade: 2 }
+        { produto_id: "60f7b3b3b3b3b3b3b3b3b3b6", quantidade: 1 }
+      ]
+      enderecoEntrega: {
+        rua: "Rua das Flores, 123"
+        cidade: "São Paulo"
+        estado: "SP"
+        cep: "01234-567"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+    status
+    total_amount
+    products {
+      produto
+      preco
+      quantidade
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+    created_at
+  }
+}
+
+# Atualizar status do pedido
+mutation UpdateOrderStatus {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: ENVIADO) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# GESTÃO COMPLETA DE LOJAS
+# ====================================================================
+
+# Listar lojas
+query GetAllStores {
+  stores {
+    items {
+      id
+      name
+      cep
+      rua
+      numero
+      cidade
+      estado
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Criar loja
+mutation CreateStore {
+  createStore(
+    input: {
+      name: "Love Pet São Paulo"
+      cep: "01234-567"
+      rua: "Rua das Flores"
+      numero: "123"
+      cidade: "São Paulo"
+      estado: "SP"
+    }
+  ) {
+    id
+    name
+    cep
+    rua
+    numero
+    cidade
+    estado
+    created_at
+  }
+}
+
+# Atualizar loja
+mutation UpdateStore {
+  updateStore(
+    id: "60f7b3b3b3b3b3b3b3b3b3b7"
+    input: { name: "Love Pet São Paulo - Centro", numero: "456" }
+  ) {
+    id
+    name
+    rua
+    numero
+    updated_at
+  }
+}
+
+# ====================================================================
+# QUERIES AVANÇADAS COM FILTROS
+# ====================================================================
+
+# Usuários com filtros
+query GetUsersWithFilters {
+  users(
+    filter: { role: USER, is_active: true }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      name
+      email
+      role
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Produtos com filtros
+query GetProductsWithFilters {
+  products(
+    filter: {
+      category: "Higiene"
+      min_price: 10.0
+      max_price: 100.0
+      in_stock: true
+    }
+    pagination: { page: 1, per_page: 20 }
+  ) {
+    items {
+      id
+      name
+      description
+      price
+      category
+      stock
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Pedidos com filtros
+query GetOrdersWithFilters {
+  orders(
+    filter: { status: PENDENTE, min_amount: 50.0, max_amount: 500.0 }
+    pagination: { page: 1, per_page: 15 }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      user_id
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# Lojas com filtros
+query GetStoresWithFilters {
+  stores(
+    filter: { cidade: "São Paulo", estado: "SP" }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      name
+      rua
+      numero
+      cidade
+      estado
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# DASHBOARD COMPLETO
+# ====================================================================
+
+query GetCompleteDashboard {
+  # Estatísticas gerais
+  users(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+
+  products(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+
+  orders(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+
+  stores(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+
+  # Pedidos por status
+  pendingOrders: orders(
+    filter: { status: PENDENTE }
+    pagination: { page: 1, per_page: 1 }
+  ) {
+    pagination {
+      total
+    }
+  }
+
+  deliveredOrders: orders(
+    filter: { status: ENTREGUE }
+    pagination: { page: 1, per_page: 1 }
+  ) {
+    pagination {
+      total
+    }
+  }
+
+  # Pedidos recentes
+  recentOrders: orders(
+    filter: { date_from: "2025-01-01T00:00:00Z" }
+    pagination: { page: 1, per_page: 5 }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      created_at
+    }
+  }
+
+  # Produtos em estoque
+  productsInStock: products(
+    filter: { in_stock: true }
+    pagination: { page: 1, per_page: 5 }
+  ) {
+    items {
+      id
+      name
+      stock
+      price
+    }
+  }
+}
+
+# ====================================================================
+# SUBSCRIPTIONS
+# ====================================================================
+
+# Subscription para mudanças de status de pedidos
+subscription OrderStatusChanged {
+  orderStatusChanged {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    updated_at
+  }
+}
+
+# Subscription para atualizações de estoque
+subscription ProductStockUpdated {
+  productStockUpdated {
+    id
+    name
+    stock
+    price
+    updated_at
+  }
+}
+
+# ====================================================================
+# EXEMPLOS COM VARIÁVEIS
+# ====================================================================
+
+# Query com variáveis
+query GetDataWithVariables(
+  $userId: String
+  $productId: String
+  $orderId: String
+  $storeId: String
+) {
+  user: user(id: $userId) {
+    id
+    name
+    email
+  }
+
+  product: product(id: $productId) {
+    id
+    name
+    price
+    stock
+  }
+
+  order: order(id: $orderId) {
+    id
+    numeroPedido
+    status
+    total_amount
+  }
+
+  store: store(id: $storeId) {
+    id
+    name
+    cidade
+    estado
+  }
+}
+
+# Mutation com variáveis
+mutation CreateDataWithVariables(
+  $userInput: UserInputType!
+  $productInput: ProductInputType!
+  $storeInput: StoreInputType!
+) {
+  createUser(input: $userInput) {
+    id
+    name
+    email
+  }
+
+  createProduct(input: $productInput) {
+    id
+    name
+    price
+  }
+
+  createStore(input: $storeInput) {
+    id
+    name
+    cidade
+  }
+}
+
+# ====================================================================
+# TESTES DE INTEGRAÇÃO
+# ====================================================================
+
+# Teste completo de fluxo
+mutation CompleteFlowTest {
+  # 1. Criar usuário
+  user: createUser(
+    input: { name: "Teste Usuário", email: "teste@exemplo.com", age: 30 }
+  ) {
+    id
+    name
+    email
+  }
+
+  # 2. Criar produto
+  product: createProduct(
+    input: { name: "Produto Teste", price: 50.00, category: "Teste", stock: 10 }
+  ) {
+    id
+    name
+    price
+    stock
+  }
+
+  # 3. Criar loja
+  store: createStore(
+    input: {
+      name: "Loja Teste"
+      cep: "00000-000"
+      rua: "Rua Teste"
+      cidade: "Cidade Teste"
+      estado: "TS"
+    }
+  ) {
+    id
+    name
+    cidade
+  }
+}
+
+# ====================================================================
+# HEALTH CHECK
+# ====================================================================
+
+query HealthCheck {
+  users(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  products(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  orders(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+  stores(pagination: { page: 1, per_page: 1 }) {
+    pagination {
+      total
+    }
+  }
+}

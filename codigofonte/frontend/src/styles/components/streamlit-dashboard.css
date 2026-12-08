@@ -1,0 +1,192 @@
+/* Estilos específicos para o StreamlitDashboard */
+.streamlit-dashboard {
+  padding: var(--spacing-xl);
+  background: var(--dashboard-bg);
+  min-height: 100vh;
+  color: var(--text-primary);
+}
+
+.dashboard-header {
+  text-align: center;
+  margin-bottom: var(--spacing-xxl);
+}
+
+.dashboard-header h2 {
+  font-size: 2.5rem;
+  margin-bottom: var(--spacing-md);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.dashboard-header p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+
+/* Métricas */
+.streamlit-metrics {
+  margin-bottom: var(--spacing-xxl);
+}
+
+.streamlit-metrics h3 {
+  font-size: 1.8rem;
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xxl);
+}
+
+.metric-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border-radius: var(--border-radius-xxl);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  border: 1px solid var(--card-border);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.metric-icon {
+  font-size: 2.5rem;
+  min-width: 60px;
+  text-align: center;
+}
+
+.metric-content {
+  flex: 1;
+}
+
+.metric-title {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  margin-bottom: var(--spacing-xs);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.metric-value {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: var(--spacing-xs);
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.metric-subtitle {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Analytics */
+.streamlit-analytics {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border-radius: var(--border-radius-xxl);
+  padding: var(--spacing-xl);
+  border: 1px solid var(--card-border);
+}
+
+.streamlit-analytics h3 {
+  font-size: 1.8rem;
+  margin-bottom: var(--spacing-xl);
+  text-align: center;
+}
+
+.analytics-section {
+  margin-bottom: var(--spacing-xxl);
+}
+
+.analytics-section h4 {
+  font-size: 1.3rem;
+  margin-bottom: var(--spacing-md);
+  color: var(--streamlit-blue);
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.analytics-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background var(--transition-normal);
+}
+
+.analytics-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.analytics-label {
+  font-weight: 500;
+  flex: 1;
+}
+
+.analytics-value {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: var(--streamlit-blue);
+}
+
+/* Status de Conexão */
+.connection-status {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border-radius: var(--border-radius-xxl);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-xxl);
+  border: 1px solid var(--card-border);
+  text-align: center;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.status-indicator.online {
+  color: var(--success-color);
+}
+
+.status-indicator.offline {
+  color: var(--danger-color);
+}
+
+.status-icon {
+  font-size: 1.5rem;
+}
+
+.status-text {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.status-details p {
+  margin-bottom: var(--spacing-sm);
+  opacity: 0.9;
+}
+
+.last-updated {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  font-style: italic;
+}

@@ -1,0 +1,577 @@
+/* =================================================================
+  PÁGINA DE PRODUTOS - ESTILOS MODERNOS
+  ================================================================= */
+
+.products-page {
+  padding: 2rem;
+  margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #01122c;
+  width: 100%;
+  /* Garante que a altura preencha a tela */
+  min-height: 100vh; 
+  color: #ccd6f6; /* Cor de texto padrão */
+}
+
+/* =================================================================
+HEADER DA PÁGINA
+================================================================= */
+.page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  background-color: #01122c;
+}
+
+.page-title {
+  font-size: 5.5rem !important;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #64ffda !important;
+  text-shadow: 0 0 20px rgba(100, 255, 218, 0.5), 0 0 40px rgba(100, 255, 218, 0.3);
+}
+
+.page-subtitle {
+  font-size: 1.3rem !important;
+  color: #f5f7fd !important; /* Subtítulo com cor secundária */
+  font-weight: 400;
+}
+
+/* =================================================================
+EFEITO DE VIDRO (GLASSMORPHISM) - BASE PARA CARDS
+================================================================= */
+.glass-card {
+  background: rgba(17, 34, 64, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* =================================================================
+CONTAINER DE ESTATÍSTICAS
+================================================================= */
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+/* Aplicando o efeito glass-card aos stat-cards */
+.stat-card {
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  /* Herda de .glass-card */
+  background: rgba(17, 34, 64, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+}
+
+.stat-icon {
+  font-size: 2.5rem;
+}
+
+.stat-content h3 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #e6f1ff;
+  margin: 0;
+}
+
+.stat-content p {
+  font-size: 0.9rem;
+  color: #8892b0;
+  margin: 0.25rem 0 0 0;
+}
+
+/* =================================================================
+CONTROLES (BUSCA, FILTROS, AÇÕES)
+================================================================= */
+.products-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 2.5rem;
+  gap: 1rem;
+  padding: 1.5rem;
+  /* Aplicando glass-card */
+  background: rgba(17, 34, 64, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  flex-wrap: nowrap;
+  align-items: center;
+  align-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+}
+
+.container-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-shrink: 0;
+  height: 42px;
+}
+
+.search-container { 
+  flex: 1; 
+  min-width: 250px; 
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+}
+
+.search-input {
+  width: 100%;
+  background-color: #0a192f;
+  border: 1px solid #303c55;
+  color: #ccd6f6;
+  border-radius: 8px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  line-height: 42px;
+  box-sizing: border-box;
+  margin: 0;
+  border-width: 1px;
+  vertical-align: middle;
+}
+
+.filter-select {
+  background-color: #0a192f;
+  border: 1px solid #303c55;
+  color: #ccd6f6;
+  border-radius: 8px;
+  padding: 0 1rem;
+  padding-right: 2.5rem;
+  font-size: 0.9rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  line-height: 42px;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ccd6f6' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  cursor: pointer;
+  margin: 0;
+  border-width: 1px;
+  vertical-align: middle;
+}
+
+.search-input:focus, .filter-select:focus {
+  outline: none;
+  border-color: #64ffda;
+  box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+}
+
+.search-input::placeholder {
+  color: #8892b0;
+}
+
+.filter-container { 
+  display: flex; 
+  align-items: center; 
+  gap: 0.5rem; 
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 42px;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+}
+.filter-container label { 
+  color: #8892b0; 
+  font-weight: 500; 
+  white-space: nowrap;
+  line-height: 42px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  height: 42px;
+}
+
+.actions-container { 
+  display: flex; 
+  align-items: center;
+  gap: 0.75rem; 
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-top: 0;
+  margin-bottom: 0;
+  height: 42px;
+  align-self: center;
+  padding: 0;
+}
+
+/* =================================================================
+BOTÕES (CORREÇÃO DOS NOMES DAS CLASSES)
+================================================================= */
+
+/* Estilo base para todos os botões no JS */
+.create-button, .export-button, .reload-button, .debug-button, 
+.action-button {
+  padding: 0.75rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  min-height: 42px;
+  height: 42px;
+  max-height: 42px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.action-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Botão Primário (Usado em 'primary', 'create-button') */
+.action-button.primary, .create-button {
+  background-color: #64ffda;
+  color: #0a192f;
+  border-color: #64ffda;
+}
+.action-button.primary:hover:not(:disabled), .create-button:hover:not(:disabled) {
+  box-shadow: 0 4px 20px rgba(100, 255, 218, 0.2);
+}
+
+/* Botão Secundário (Usado em 'secondary', 'export-button', 'reload', 'debug') */
+.action-button.secondary, .export-button, .reload-button, .debug-button {
+  background-color: transparent;
+  color: #64ffda;
+  border-color: #64ffda;
+}
+.action-button.secondary:hover:not(:disabled), 
+.export-button:hover:not(:disabled),
+.reload-button:hover:not(:disabled),
+.debug-button:hover:not(:disabled) {
+  background-color: rgba(100, 255, 218, 0.1);
+}
+
+/* Botão de Perigo (Usado em 'danger') */
+.action-button.danger {
+  background-color: #e53e3e;
+  color: white;
+  border-color: #e53e3e;
+}
+.action-button.danger:hover:not(:disabled) {
+  background-color: #c53030;
+  border-color: #c53030;
+}
+
+
+/* =================================================================
+GRID DE PRODUTOS
+================================================================= */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Aplicando glass-card ao product-card */
+.product-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  /* Herda de .glass-card */
+  background: rgba(17, 34, 64, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+}
+
+
+.product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.product-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e6f1ff;
+  margin: 0;
+}
+
+.product-stock-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+}
+
+.product-stock-status.disponivel { background: #2f855a; color: #c6f6d5; }
+.product-stock-status.baixo { background: #b7791f; color: #feebc8; }
+.product-stock-status.esgotado { background: #9b2c2c; color: #fed7d7; }
+
+.product-category { color: #8892b0; font-size: 0.9rem; margin: 0 0 1rem 0; }
+.product-price { font-size: 1.5rem; font-weight: 700; color: #64ffda; margin: 0 0 1.5rem 0; }
+
+.product-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.product-actions .action-button {
+  flex: 1;
+  font-size: 0.8rem;
+  padding: 0.6rem 1rem;
+}
+
+/* =================================================================
+MODAIS
+================================================================= */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+
+/* Aplicando glass-card ao modal-content */
+.modal-content {
+  width: 100%;
+  max-width: 550px;
+  max-height: 90vh;
+  overflow-y: auto;
+  /* Herda de .glass-card */
+  background: rgba(23, 42, 78, 0.85); /* Um pouco mais opaco */
+  backdrop-filter: blur(15px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.modal-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid #303c55;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 { color: #e6f1ff; margin: 0; font-size: 1.25rem; }
+
+.modal-close {
+  background: none; border: none; font-size: 1.5rem; color: #8892b0;
+  cursor: pointer;
+  /* position: absolute; top: 1.5rem; right: 1.5rem; */ /* Removido para alinhar com flex */
+}
+
+.modal-body { padding: 1.5rem; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label { 
+  display: block; 
+  margin-bottom: 0.5rem; 
+  color: #8892b0; 
+  font-size: 0.9rem; /* Aumentado para visibilidade */
+  font-weight: 500;
+}
+.form-group input, .form-group textarea { 
+  width: 100%; 
+  box-sizing: border-box; 
+  /* Usando os mesmos estilos do input de busca */
+  background-color: #0a192f;
+  border: 1px solid #303c55;
+  color: #ccd6f6;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.form-group input:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: #64ffda;
+  box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+}
+.form-group textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.modal-footer {
+  padding: 1.5rem;
+  border-top: 1px solid #303c55;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* =================================================================
+MENSAGENS DE ESTADO (LOADING, ERRO, SEM DADOS)
+================================================================= */
+.loading-container, .error-message, .no-data-message, .debug-panel {
+  padding: 2rem;
+  text-align: center;
+  /* Aplicando glass-card */
+  background: rgba(17, 34, 64, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.debug-panel {
+  text-align: left;
+  display: block;
+}
+
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 4px solid #303c55;
+  border-top: 4px solid #64ffda;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.error-message {
+  border-left: 5px solid #e53e3e;
+}
+.error-icon, .no-data-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+.error-content, .no-data-content {
+  text-align: left;
+}
+
+.error-content h3, .no-data-content h3 {
+  margin: 0 0 0.5rem 0;
+  color: #e6f1ff;
+}
+.error-content p, .no-data-content p {
+  margin: 0;
+  color: #8892b0;
+}
+
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsividade para filtros */
+@media (max-width: 1200px) {
+  .products-controls {
+    flex-wrap: wrap;
+  }
+  
+  .search-container {
+    min-width: 200px;
+  }
+  
+  .actions-container {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  .products-controls {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  
+  .search-container {
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .container-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .filter-container {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .actions-container {
+    width: 100%;
+    justify-content: stretch;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .actions-container button {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}

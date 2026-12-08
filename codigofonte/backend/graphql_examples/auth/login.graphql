@@ -1,0 +1,97 @@
+# Exemplos de Login - Sistema Dover ERP
+
+# ====================================================================
+# LOGIN BÁSICO
+# ====================================================================
+
+mutation Login {
+  login(input: { username: "admin@dover.com", password: "admin123" }) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      role
+      is_active
+    }
+  }
+}
+
+# ====================================================================
+# LOGIN COM VARIÁVEIS
+# ====================================================================
+
+mutation LoginWithVariables($username: String!, $password: String!) {
+  login(input: { username: $username, password: $password }) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      role
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "username": "usuario@exemplo.com",
+#   "password": "senha123"
+# }
+
+# ====================================================================
+# LOGIN COM EMAIL
+# ====================================================================
+
+mutation LoginWithEmail {
+  login(input: { username: "cliente@teste.com", password: "123456" }) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      username
+      role
+      is_active
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# LOGIN COM USERNAME
+# ====================================================================
+
+mutation LoginWithUsername {
+  login(input: { username: "admin", password: "admin123" }) {
+    access_token
+    token_type
+    user {
+      id
+      name
+      email
+      username
+      role
+    }
+  }
+}
+
+# ====================================================================
+# TESTE DE LOGIN INVÁLIDO
+# ====================================================================
+
+mutation LoginInvalid {
+  login(input: { username: "inexistente@teste.com", password: "senhaerrada" }) {
+    access_token
+    token_type
+    user {
+      id
+      name
+    }
+  }
+}
+
+# Esperado: Erro de credenciais inválidas

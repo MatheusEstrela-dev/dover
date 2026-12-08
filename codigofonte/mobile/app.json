@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "Dover Mobile",
+    "slug": "dover-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "dover",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2196F3"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dover.mobile",
+      "buildNumber": "1.0.0",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Dover Mobile precisa acessar sua localização para mostrar lojas próximas.",
+        "NSCameraUsageDescription": "Dover Mobile precisa acessar sua câmera para capturar fotos de produtos.",
+        "NSPhotoLibraryUsageDescription": "Dover Mobile precisa acessar suas fotos para adicionar imagens de produtos."
+      },
+      "config": {
+        "googleMapsApiKey": "<GOOGLE_MAPS_API_KEY>"
+      },
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2196F3"
+      },
+      "package": "com.dover.mobile",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "<GOOGLE_MAPS_API_KEY>"
+        }
+      },
+      "runtimeVersion": "1.0.0"
+    },
+    "plugins": [
+      "./plugins/withAndroidFixDuplicateClasses.js",
+      "./plugins/withVoicePermissions.js"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "85565cee-25ea-4014-945f-f4c0a1f08046"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/85565cee-25ea-4014-945f-f4c0a1f08046"
+    }
+  }
+}

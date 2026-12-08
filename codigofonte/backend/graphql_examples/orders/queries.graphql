@@ -1,0 +1,324 @@
+# Exemplos de Queries de Pedidos - Sistema Dover ERP
+
+# ====================================================================
+# LISTAR TODOS OS PEDIDOS
+# ====================================================================
+
+query GetAllOrders {
+  orders {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      user_id
+      products {
+        produto
+        preco
+        quantidade
+      }
+      enderecoEntrega {
+        rua
+        cidade
+        estado
+        cep
+      }
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# LISTAR PEDIDOS COM FILTROS AVANÇADOS
+# ====================================================================
+
+query GetOrdersWithFilters {
+  orders(
+    filter: { status: PENDENTE, min_amount: 50.0, max_amount: 500.0 }
+    pagination: { page: 1, per_page: 15 }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      user_id
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS POR USUÁRIO
+# ====================================================================
+
+query GetOrdersByUser {
+  orders(filter: { user_id: "60f7b3b3b3b3b3b3b3b3b3b3" }) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      products {
+        produto
+        preco
+        quantidade
+      }
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS POR STATUS
+# ====================================================================
+
+query GetOrdersByStatus {
+  orders(filter: { status: ENTREGUE }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS PENDENTES
+# ====================================================================
+
+query GetPendingOrders {
+  orders(filter: { status: PENDENTE }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      user_id
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS EM ANDAMENTO
+# ====================================================================
+
+query GetOrdersInProgress {
+  orders(filter: { status: EM_ANDAMENTO }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      user_id
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS ENVIADOS
+# ====================================================================
+
+query GetShippedOrders {
+  orders(filter: { status: ENVIADO }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      user_id
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS CANCELADOS
+# ====================================================================
+
+query GetCancelledOrders {
+  orders(filter: { status: CANCELADO }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      user_id
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS POR PERÍODO
+# ====================================================================
+
+query GetOrdersByDateRange {
+  orders(
+    filter: {
+      date_from: "2025-01-01T00:00:00Z"
+      date_to: "2025-12-31T23:59:59Z"
+    }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS POR VALOR
+# ====================================================================
+
+query GetOrdersByValue {
+  orders(filter: { min_amount: 100.0, max_amount: 500.0 }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      status
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDOS CAROS
+# ====================================================================
+
+query GetExpensiveOrders {
+  orders(filter: { min_amount: 200.0 }) {
+    items {
+      id
+      numeroPedido
+      total_amount
+      status
+      user_id
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR PEDIDO POR ID
+# ====================================================================
+
+query GetOrderById {
+  order(id: "60f7b3b3b3b3b3b3b3b3b3b5") {
+    id
+    numeroPedido
+    status
+    total_amount
+    user_id
+    products {
+      produto
+      preco
+      quantidade
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+    created_at
+    updated_at
+  }
+}
+
+# ====================================================================
+# PEDIDOS RECENTES (ÚLTIMOS 30 DIAS)
+# ====================================================================
+
+query GetRecentOrders {
+  orders(
+    filter: { date_from: "2025-01-01T00:00:00Z" }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# QUERY COM VARIÁVEIS
+# ====================================================================
+
+query GetOrdersWithVariables(
+  $userId: String
+  $status: OrderStatus
+  $minAmount: Float
+  $maxAmount: Float
+  $dateFrom: DateTime
+  $dateTo: DateTime
+) {
+  orders(
+    filter: {
+      user_id: $userId
+      status: $status
+      min_amount: $minAmount
+      max_amount: $maxAmount
+      date_from: $dateFrom
+      date_to: $dateTo
+    }
+  ) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+      created_at
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "userId": "60f7b3b3b3b3b3b3b3b3b3b3",
+#   "status": "PENDENTE",
+#   "minAmount": 50.0,
+#   "maxAmount": 300.0,
+#   "dateFrom": "2025-01-01T00:00:00Z",
+#   "dateTo": "2025-12-31T23:59:59Z"
+# }
+
+# ====================================================================
+# PAGINAÇÃO DE PEDIDOS
+# ====================================================================
+
+query GetOrdersPaginated {
+  orders(pagination: { page: 2, per_page: 10 }) {
+    items {
+      id
+      numeroPedido
+      status
+      total_amount
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+      has_next
+      has_prev
+    }
+  }
+}

@@ -1,0 +1,65 @@
+// --- Jenkinsfile para: dover-backend ---
+
+// --- VARIÁVEIS DE CONFIGURAÇÃO ---
+def ACR_URL = "apidover.azurecr.io"
+def IMAGE_NAME = "dover-backend"
+def IMAGE_TAG = "latest"
+def FULL_IMAGE_NAME = "${ACR_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
+def AZURE_APP_NAME = "apidover"
+def AZURE_RESOURCE_GROUP = "dover"
+
+pipeline {
+    agent any
+
+    stages {
+        stage('1. Checkout') {
+            steps {
+                echo "Puxando código do GitHub (Backend)..."
+                checkout scm
+            }
+        }
+
+        stage('2. Build Docker Image') {
+            steps {
+                echo "Iniciando build (target prod): ${FULL_IMAGE_NAME}"
+                // --- 🔥 AJUSTE AQUI 🔥 ---
+                // Adicionamos --target prod para construir apenas o estágio de produção
+                sh "docker build --target prod -t ${FULL_IMAGE_NAME} ."
+            }
+        }
+
+        stage('3. Push to Azure ACR') {
+            steps {
+                echo "Logando no ACR: ${ACR_URL}"
+                withCredentials([usernamePassword(credentialsId: 'acr-creds', usernameVariable: 'ACR_USER', passwordVariable: 'ACR_PASS')]) {
+                    sh "docker login ${ACR_URL} -u ${ACR_USER} -p ${ACR_PASS}"
+                }
+                echo "Enviando imagem (Backend) para o ACR..."
+                sh "docker push ${FULL_IMAGE_NAME}"
+            }
+        }
+
+        stage('4. Deploy to Azure App Service') {
+            when {
+                branch 'main' 
+            }
+            steps {
+                echo "Deploy autorizado para a branch '${env.BRANCH_NAME}'. Iniciando (Backend)..."
+                withCredentials([usernamePassword(credentialsId: 'azure-service-principal', usernameVariable: 'AZ_USER', passwordVariable: 'AZ_PASS'),
+                                 string(credentialsId: 'azure-tenant-id', variable: 'AZ_TENANT')]) {
+                    sh "az login --service-principal -u ${AZ_USER} -p ${AZ_PASS} --tenant ${AZ_TENANT}"
+                }
+                echo "Reiniciando o App Service (${AZURE_APP_NAME})..."
+                sh "az webapp restart --name ${AZURE_APP_NAME} --resource-group ${AZURE_RESOURCE_GROUP}"
+            }
+        }
+    }
+    
+    post {
+        always {
+            echo "Limpando... Deslogando de tudo."
+            sh "docker logout ${ACR_URL} || true"
+            sh "az logout || true" 
+        }
+    }
+}

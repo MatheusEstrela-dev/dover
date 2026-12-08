@@ -1,0 +1,276 @@
+# Exemplos de Queries de Lojas - Sistema Dover ERP
+
+# ====================================================================
+# LISTAR TODAS AS LOJAS
+# ====================================================================
+
+query GetAllStores {
+  stores {
+    items {
+      id
+      name
+      cep
+      rua
+      numero
+      cidade
+      estado
+      created_at
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# LISTAR LOJAS COM FILTROS
+# ====================================================================
+
+query GetStoresWithFilters {
+  stores(
+    filter: { cidade: "São Paulo", estado: "SP" }
+    pagination: { page: 1, per_page: 10 }
+  ) {
+    items {
+      id
+      name
+      rua
+      numero
+      cidade
+      estado
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS POR CIDADE
+# ====================================================================
+
+query GetStoresByCity {
+  stores(filter: { cidade: "São Paulo" }) {
+    items {
+      id
+      name
+      rua
+      numero
+      cidade
+      estado
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS POR ESTADO
+# ====================================================================
+
+query GetStoresByState {
+  stores(filter: { estado: "SP" }) {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS POR NOME
+# ====================================================================
+
+query SearchStoresByName {
+  stores(filter: { name: "Love Pet" }) {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS EM SÃO PAULO
+# ====================================================================
+
+query GetStoresInSaoPaulo {
+  stores(filter: { cidade: "São Paulo", estado: "SP" }) {
+    items {
+      id
+      name
+      rua
+      numero
+      cep
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS NO RIO DE JANEIRO
+# ====================================================================
+
+query GetStoresInRio {
+  stores(filter: { cidade: "Rio de Janeiro", estado: "RJ" }) {
+    items {
+      id
+      name
+      rua
+      numero
+      cep
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS EM MINAS GERAIS
+# ====================================================================
+
+query GetStoresInMinas {
+  stores(filter: { estado: "MG" }) {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJA POR ID
+# ====================================================================
+
+query GetStoreById {
+  store(id: "60f7b3b3b3b3b3b3b3b3b3b7") {
+    id
+    name
+    cep
+    rua
+    numero
+    cidade
+    estado
+    created_at
+    updated_at
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS POR CEP
+# ====================================================================
+
+query GetStoresByCEP {
+  stores(filter: { cidade: "São Paulo" }) {
+    items {
+      id
+      name
+      cep
+      rua
+      numero
+    }
+  }
+}
+
+# ====================================================================
+# QUERY COM VARIÁVEIS
+# ====================================================================
+
+query GetStoresWithVariables($city: String, $state: String, $name: String) {
+  stores(filter: { cidade: $city, estado: $state, name: $name }) {
+    items {
+      id
+      name
+      cidade
+      estado
+      rua
+      numero
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "city": "São Paulo",
+#   "state": "SP",
+#   "name": "Love Pet"
+# }
+
+# ====================================================================
+# PAGINAÇÃO DE LOJAS
+# ====================================================================
+
+query GetStoresPaginated {
+  stores(pagination: { page: 2, per_page: 5 }) {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+    pagination {
+      page
+      per_page
+      total
+      total_pages
+      has_next
+      has_prev
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS POR REGIÃO (EXEMPLO)
+# ====================================================================
+
+query GetStoresInSoutheast {
+  stores(filter: { estado: "SP" }) {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+}
+
+# Nota: Para buscar por região, seria necessário
+# implementar uma lógica no backend que agrupe estados por região
+
+# ====================================================================
+# BUSCAR LOJAS RECENTES
+# ====================================================================
+
+query GetRecentStores {
+  stores(pagination: { page: 1, per_page: 10 }) {
+    items {
+      id
+      name
+      cidade
+      estado
+      created_at
+    }
+  }
+}
+
+# ====================================================================
+# BUSCAR LOJAS POR NOME PARCIAL
+# ====================================================================
+
+query SearchStoresByNamePartial {
+  stores(filter: { name: "Pet" }) {
+    items {
+      id
+      name
+      cidade
+      estado
+    }
+  }
+}

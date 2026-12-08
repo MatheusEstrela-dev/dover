@@ -1,0 +1,38 @@
+name: dover-erp
+
+services:
+  api:
+    build:
+      context: ./ # Dockerfile está na raiz do backend
+      dockerfile: Dockerfile
+      target: dev
+    env_file:
+      - ../.env # Lê o .env da pasta codigofonte
+    environment:
+      # Variáveis específicas do backend
+      - FASTAPI_HOST=${FASTAPI_HOST:-0.0.0.0}
+      - FASTAPI_PORT=${FASTAPI_PORT:-8000}
+      - FASTAPI_RELOAD=${FASTAPI_RELOAD:-true}
+      # MongoDB - configuração dinâmica
+      - DATABASE_TYPE=${DATABASE_TYPE:-azure}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongo:27017/dover_dev}
+      - MONGODB_DATABASE=${MONGODB_DATABASE:-dover_dev}
+      - MONGO_URI=${MONGO_URI}
+      - MONGODB_AZURE_URL=${MONGODB_AZURE_URL}
+      - MONGODB_AZURE_DATABASE=${MONGODB_AZURE_DATABASE:-Dover}
+      # Segurança
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://localhost:19000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./:/app # hot-reload do código
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [dover-net]
+
+networks:
+  dover-net:
+    external: true

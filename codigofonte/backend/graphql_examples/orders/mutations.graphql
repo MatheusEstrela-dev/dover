@@ -1,0 +1,300 @@
+# Exemplos de Mutations de Pedidos - Sistema Dover ERP
+
+# ====================================================================
+# CRIAR NOVO PEDIDO
+# ====================================================================
+
+mutation CreateOrder {
+  createOrder(
+    input: {
+      user_id: "60f7b3b3b3b3b3b3b3b3b3b3"
+      status: "PENDENTE"
+      products: [
+        { produto_id: "60f7b3b3b3b3b3b3b3b3b3b4", quantidade: 2 }
+        { produto_id: "60f7b3b3b3b3b3b3b3b3b3b6", quantidade: 1 }
+      ]
+      enderecoEntrega: {
+        rua: "Rua das Flores, 123"
+        cidade: "São Paulo"
+        estado: "SP"
+        cep: "01234-567"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+    status
+    total_amount
+    products {
+      produto
+      preco
+      quantidade
+    }
+    enderecoEntrega {
+      rua
+      cidade
+      estado
+      cep
+    }
+    created_at
+  }
+}
+
+# ====================================================================
+# CRIAR PEDIDO COM VARIÁVEIS
+# ====================================================================
+
+mutation CreateOrderWithVariables(
+  $userId: String!
+  $products: [ProductItemInputType!]!
+  $address: EnderecoEntregaInputType!
+) {
+  createOrder(
+    input: { user_id: $userId, products: $products, enderecoEntrega: $address }
+  ) {
+    id
+    numeroPedido
+    total_amount
+    products {
+      produto
+      preco
+      quantidade
+    }
+  }
+}
+
+# Variáveis:
+# {
+#   "userId": "60f7b3b3b3b3b3b3b3b3b3b3",
+#   "products": [
+#     {
+#       "produto_id": "60f7b3b3b3b3b3b3b3b3b3b4",
+#       "quantidade": 3
+#     },
+#     {
+#       "produto_id": "60f7b3b3b3b3b3b3b3b3b3b5",
+#       "quantidade": 1
+#     }
+#   ],
+#   "address": {
+#     "rua": "Rua Central, 456",
+#     "cidade": "Rio de Janeiro",
+#     "estado": "RJ",
+#     "cep": "20000-000"
+#   }
+# }
+
+# ====================================================================
+# CRIAR PEDIDO SIMPLES (UM PRODUTO)
+# ====================================================================
+
+mutation CreateSimpleOrder {
+  createOrder(
+    input: {
+      user_id: "60f7b3b3b3b3b3b3b3b3b3b3"
+      products: [{ produto_id: "60f7b3b3b3b3b3b3b3b3b3b4", quantidade: 1 }]
+      enderecoEntrega: {
+        rua: "Rua Simples, 789"
+        cidade: "Belo Horizonte"
+        estado: "MG"
+        cep: "30000-000"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+    total_amount
+    products {
+      produto
+      preco
+      quantidade
+    }
+  }
+}
+
+# ====================================================================
+# ATUALIZAR STATUS DO PEDIDO
+# ====================================================================
+
+mutation UpdateOrderStatus {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: ENVIADO) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR STATUS COM VARIÁVEIS
+# ====================================================================
+
+mutation UpdateOrderStatusWithVariables($id: String!, $status: OrderStatus!) {
+  updateOrderStatus(id: $id, status: $status) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b5",
+#   "status": "ENTREGUE"
+# }
+
+# ====================================================================
+# MARCAR PEDIDO COMO PENDENTE
+# ====================================================================
+
+mutation MarkOrderAsPending {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: PENDENTE) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# MARCAR PEDIDO COMO EM ANDAMENTO
+# ====================================================================
+
+mutation MarkOrderAsInProgress {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: EM_ANDAMENTO) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# MARCAR PEDIDO COMO ENVIADO
+# ====================================================================
+
+mutation MarkOrderAsShipped {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: ENVIADO) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# MARCAR PEDIDO COMO ENTREGUE
+# ====================================================================
+
+mutation MarkOrderAsDelivered {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: ENTREGUE) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# CANCELAR PEDIDO
+# ====================================================================
+
+mutation CancelOrder {
+  updateOrderStatus(id: "60f7b3b3b3b3b3b3b3b3b3b5", status: CANCELADO) {
+    id
+    numeroPedido
+    status
+    updated_at
+  }
+}
+
+# ====================================================================
+# TESTE DE CRIAÇÃO COM USUÁRIO INEXISTENTE
+# ====================================================================
+
+mutation CreateOrderWithInvalidUser {
+  createOrder(
+    input: {
+      user_id: "000000000000000000000000" # Usuário inexistente
+      products: [{ produto_id: "60f7b3b3b3b3b3b3b3b3b3b4", quantidade: 1 }]
+      enderecoEntrega: {
+        rua: "Rua Teste, 123"
+        cidade: "Teste"
+        estado: "TS"
+        cep: "00000-000"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+  }
+}
+
+# Esperado: Erro de usuário não encontrado
+
+# ====================================================================
+# TESTE DE CRIAÇÃO COM PRODUTO INEXISTENTE
+# ====================================================================
+
+mutation CreateOrderWithInvalidProduct {
+  createOrder(
+    input: {
+      user_id: "60f7b3b3b3b3b3b3b3b3b3b3"
+      products: [
+        { produto_id: "000000000000000000000000", quantidade: 1 } # Produto inexistente
+      ]
+      enderecoEntrega: {
+        rua: "Rua Teste, 123"
+        cidade: "Teste"
+        estado: "TS"
+        cep: "00000-000"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+  }
+}
+
+# Esperado: Erro de produto não encontrado
+
+# ====================================================================
+# TESTE DE CRIAÇÃO COM ESTOQUE INSUFICIENTE
+# ====================================================================
+
+mutation CreateOrderWithInsufficientStock {
+  createOrder(
+    input: {
+      user_id: "60f7b3b3b3b3b3b3b3b3b3b3"
+      products: [
+        { produto_id: "60f7b3b3b3b3b3b3b3b3b3b4", quantidade: 1000 } # Quantidade muito alta
+      ]
+      enderecoEntrega: {
+        rua: "Rua Teste, 123"
+        cidade: "Teste"
+        estado: "TS"
+        cep: "00000-000"
+      }
+    }
+  ) {
+    id
+    numeroPedido
+  }
+}
+
+# Esperado: Erro de estoque insuficiente
+
+# ====================================================================
+# TESTE DE ATUALIZAÇÃO DE PEDIDO INEXISTENTE
+# ====================================================================
+
+mutation UpdateNonExistentOrder {
+  updateOrderStatus(id: "000000000000000000000000", status: ENVIADO) {
+    id
+    numeroPedido
+    status
+  }
+}
+
+# Esperado: Retorna null (pedido não encontrado)

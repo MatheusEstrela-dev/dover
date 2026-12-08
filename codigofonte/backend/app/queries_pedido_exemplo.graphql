@@ -1,0 +1,158 @@
+# 🛒 QUERIES ESPECÍFICAS PARA SEU EXEMPLO DE PEDIDO
+# Baseado no pedido: PED-2025001 (ID: 68c572055e56b0b77b452233)
+
+# ========== BUSCAR O PEDIDO DO SEU EXEMPLO ==========
+
+# 1. BUSCAR PELO ID EXATO DO SEU EXEMPLO
+query BuscarPedidoExemplo {
+  order(id: "68c572055e56b0b77b452233") {
+    id
+    user_id
+    products
+    total_amount
+    status
+    created_at
+    updated_at
+  }
+}
+
+# 2. BUSCAR PELO USUÁRIO DO EXEMPLO
+query BuscarPedidosUsuarioExemplo {
+  ordersByUser(userId: "65e23c7b2e3f4a5b6c7d8e9f") {
+    id
+    user_id
+    total_amount
+    status
+    products
+    created_at
+  }
+}
+
+# 3. BUSCAR PEDIDOS COM STATUS "PROCESSANDO"
+query PedidosProcessando {
+  ordersByStatus(status: "Processando") {
+    id
+    user_id
+    total_amount
+    status
+    created_at
+  }
+}
+
+# 4. BUSCAR PEDIDOS NA FAIXA DE VALOR DO EXEMPLO (R$ 949,89)
+query PedidosFaixaValorExemplo {
+  ordersByAmountRange(minAmount: 900.0, maxAmount: 1000.0) {
+    id
+    user_id
+    total_amount
+    status
+    products
+    created_at
+  }
+}
+
+# ========== QUERIES PARA ANÁLISE DOS PRODUTOS ==========
+
+# 5. BUSCAR PEDIDOS E ANALISAR PRODUTOS
+query AnalisarProdutosPedidos {
+  orders {
+    id
+    user_id
+    total_amount
+    status
+    products # Aqui você verá a lista de produtos como strings JSON
+    created_at
+  }
+}
+
+# 6. QUERY COMPLETA PARA RELATÓRIO
+query RelatorioCompletoExemplo {
+  # Pedido específico do exemplo
+  pedidoExemplo: order(id: "68c572055e56b0b77b452233") {
+    id
+    user_id
+    total_amount
+    status
+    products
+    created_at
+  }
+
+  # Todos os pedidos do usuário do exemplo
+  pedidosUsuario: ordersByUser(userId: "65e23c7b2e3f4a5b6c7d8e9f") {
+    id
+    total_amount
+    status
+    created_at
+  }
+
+  # Pedidos processando
+  pedidosProcessando: ordersByStatus(status: "Processando") {
+    id
+    user_id
+    total_amount
+  }
+
+  # Pedidos na mesma faixa de valor
+  pedidosSimilares: ordersByAmountRange(minAmount: 900.0, maxAmount: 1000.0) {
+    id
+    user_id
+    total_amount
+    status
+  }
+}
+
+# ========== COMO USAR ==========
+
+# PASSO 1: Inicie sua API
+# cd codigofonte/backend
+# uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# PASSO 2: Abra o GraphQL Playground
+# http://localhost:8000/graphql
+
+# PASSO 3: Cole uma das queries acima
+
+# PASSO 4: Execute com Ctrl+Enter ou clique no botão ▶️
+
+# ========== EXEMPLO DE RESPOSTA ESPERADA ==========
+
+# Para a query "BuscarPedidoExemplo", você deve ver algo como:
+# {
+#   "data": {
+#     "order": {
+#       "id": "68c572055e56b0b77b452233",
+#       "user_id": "65e23c7b2e3f4a5b6c7d8e9f",
+#       "products": [
+#         "{\"nomeProduto\": \"Teclado Mecânico HyperX Alloy Origins Core\", \"quantidade\": 1, \"precoUnitario\": 599.9}",
+#         "{\"nomeProduto\": \"Mouse Gamer Logitech G502 HERO\", \"quantidade\": 1, \"precoUnitario\": 349.99}"
+#       ],
+#       "total_amount": 949.89,
+#       "status": "Processando",
+#       "created_at": "2025-07-20T10:30:00Z",
+#       "updated_at": "2025-07-20T10:30:00Z"
+#     }
+#   }
+# }
+
+# ========== DICAS IMPORTANTES ==========
+
+# ✅ Use os IDs exatos do seu exemplo
+# ✅ O campo "products" retorna strings JSON que você pode parsear
+# ✅ Os status devem corresponder exatamente ("Processando", não "processando")
+# ✅ As datas são retornadas no formato ISO 8601
+# ✅ Se não encontrar dados, verifique se estão no banco MongoDB Azure
+
+# ========== TROUBLESHOOTING ==========
+
+# ❌ Se retornar null:
+# - Verifique se o ID está correto
+# - Confirme se os dados existem no MongoDB
+# - Teste primeiro a query "orders" para ver todos os pedidos
+
+# ❌ Se der erro de conexão:
+# - Certifique-se que a API está rodando na porta 8000
+# - Verifique a conexão com MongoDB Azure
+
+# ❌ Se o campo "products" estiver vazio:
+# - Os produtos podem estar em formato diferente no banco
+# - Use a query "AnalisarProdutosPedidos" para investigar

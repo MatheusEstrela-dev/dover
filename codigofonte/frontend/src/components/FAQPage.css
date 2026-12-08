@@ -1,0 +1,408 @@
+.faq-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a192f 0%, #1a2f4f 100%);
+  color: #e6f1ff;
+  padding: 2rem;
+}
+
+.faq-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding: 2rem 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.faq-title {
+  font-size: 3rem;
+  font-weight: bold;
+  color: #ffa500;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 20px rgba(255, 165, 0, 0.3);
+}
+
+.faq-subtitle {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 300;
+}
+
+/* Seção de Perguntas */
+.questions-section {
+  margin-bottom: 4rem;
+}
+
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.question-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.question-card:hover {
+  border-color: rgba(255, 165, 0, 0.3);
+  box-shadow: 0 4px 20px rgba(255, 165, 0, 0.1);
+}
+
+.question-card.open {
+  border-color: rgba(255, 165, 0, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* DESTAQUE PARA TERMOS E PRIVACIDADE */
+.question-card.policy-card-accordion {
+  background: linear-gradient(135deg, rgba(255, 165, 0, 0.15) 0%, rgba(255, 69, 0, 0.15) 100%);
+  border: 2px solid rgba(255, 165, 0, 0.5);
+  box-shadow: 0 0 20px rgba(255, 165, 0, 0.2);
+}
+
+.question-card.policy-card-accordion:hover {
+  border-color: rgba(255, 165, 0, 0.8);
+  box-shadow: 0 0 30px rgba(255, 165, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+.question-card.policy-card-accordion.open {
+  background: linear-gradient(135deg, rgba(255, 165, 0, 0.2) 0%, rgba(255, 69, 0, 0.2) 100%);
+  border-color: rgba(255, 165, 0, 0.8);
+  box-shadow: 0 0 35px rgba(255, 165, 0, 0.4);
+}
+
+.question-card.policy-card-accordion .question-button {
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 1.5rem;
+}
+
+.question-card.policy-card-accordion .question-icon {
+  font-size: 1.1rem;
+  color: #ffa500;
+}
+
+.question-button {
+  width: 100%;
+  padding: 1.25rem 1.5rem;
+  background: none;
+  border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.question-button:hover {
+  background: rgba(255, 165, 0, 0.1);
+}
+
+.question-text {
+  flex: 1;
+  margin-right: 1rem;
+}
+
+.question-icon {
+  font-size: 0.9rem;
+  color: #ffa500;
+  transition: transform 0.3s ease;
+}
+
+.question-card.open .question-icon {
+  transform: rotate(90deg);
+}
+
+.answer-content {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+.answer-content p {
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.faq-content {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 2rem;
+  text-align: center;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid rgba(255, 165, 0, 0.3);
+}
+
+/* Seção de Políticas */
+.policies-section {
+  margin-bottom: 3rem;
+}
+
+.policy-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.policy-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #64ffda;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid rgba(100, 255, 218, 0.2);
+}
+
+.policy-content h4 {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #fff;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.policy-content p {
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1rem;
+}
+
+.policy-content ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1rem;
+}
+
+.policy-content ul li {
+  padding-left: 1.5rem;
+  position: relative;
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.policy-content ul li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: #64ffda;
+  font-weight: bold;
+}
+
+.policy-content strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Conteúdo das Políticas dentro do Accordion */
+.policy-content-inline h4 {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #ffa500;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.policy-content-inline p {
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 1rem;
+}
+
+.policy-content-inline ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1rem;
+}
+
+.policy-content-inline ul li {
+  padding-left: 1.5rem;
+  position: relative;
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.policy-content-inline ul li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: #ffa500;
+  font-weight: bold;
+}
+
+.policy-content-inline strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Disclaimer de Aceite */
+.disclaimer-card {
+  background: linear-gradient(135deg, rgba(255, 69, 0, 0.2) 0%, rgba(255, 165, 0, 0.2) 100%);
+  backdrop-filter: blur(10px);
+  border: 3px solid rgba(255, 165, 0, 0.8);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 3rem 0 2rem 0;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255, 165, 0, 0.4);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 40px rgba(255, 165, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 60px rgba(255, 165, 0, 0.6);
+  }
+}
+
+.disclaimer-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.disclaimer-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #ffa500;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.disclaimer-text {
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.disclaimer-subtext {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 1.5rem;
+}
+
+.disclaimer-date {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 165, 0, 0.3);
+}
+
+/* Footer */
+.footer-card {
+  background: rgba(100, 255, 218, 0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(100, 255, 218, 0.3);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.footer-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #64ffda;
+  margin-bottom: 0.75rem;
+}
+
+.footer-text {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.5rem;
+}
+
+.footer-version {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .faq-page {
+    padding: 1rem;
+  }
+
+  .faq-title {
+    font-size: 2rem;
+  }
+
+  .faq-subtitle {
+    font-size: 1.2rem;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+  }
+
+  .policy-title {
+    font-size: 1.4rem;
+  }
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.member-card,
+.policy-card,
+.footer-card {
+  animation: fadeIn 0.5s ease-out;
+}

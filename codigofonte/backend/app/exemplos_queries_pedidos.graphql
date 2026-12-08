@@ -1,0 +1,141 @@
+# 🛒 QUERIES PARA PEDIDOS - EXEMPLOS PRÁTICOS
+
+# ========== QUERIES BÁSICAS ==========
+
+# 1. LISTAR TODOS OS PEDIDOS DO SEU BANCO AZURE
+query TodosPedidos {
+  orders {
+    id
+    userId
+    products
+    totalAmount
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+# 2. BUSCAR UM PEDIDO ESPECÍFICO (substitua o ID)
+query PedidoPorID {
+  order(id: "COLE_O_ID_DO_SEU_PEDIDO_AQUI") {
+    id
+    userId
+    products
+    totalAmount
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+# ========== QUERIES AVANÇADAS (NOVAS!) ==========
+
+# 3. PEDIDOS POR STATUS
+query PedidosPorStatus {
+  ordersByStatus(status: "pending") {
+    id
+    userId
+    totalAmount
+    status
+    createdAt
+  }
+}
+
+# Exemplos de status que você pode usar:
+# - "pending" (pendentes)
+# - "completed" (concluídos)
+# - "cancelled" (cancelados)
+# - "processing" (processando)
+
+# 4. PEDIDOS DE UM USUÁRIO ESPECÍFICO
+query PedidosDoUsuario {
+  ordersByUser(userId: "COLE_O_ID_DO_USUARIO_AQUI") {
+    id
+    totalAmount
+    status
+    products
+    createdAt
+  }
+}
+
+# 5. PEDIDOS POR FAIXA DE VALOR
+query PedidosPorValor {
+  ordersByAmountRange(minAmount: 100.0, maxAmount: 500.0) {
+    id
+    userId
+    totalAmount
+    status
+    createdAt
+  }
+}
+
+# ========== QUERIES COMBINADAS ==========
+
+# 6. QUERY COMPLETA COM TODOS OS DADOS
+query RelatorioCompleto {
+  # Todos os pedidos
+  allOrders: orders {
+    id
+    userId
+    totalAmount
+    status
+    createdAt
+  }
+
+  # Pedidos pendentes
+  pendingOrders: ordersByStatus(status: "pending") {
+    id
+    totalAmount
+    createdAt
+  }
+
+  # Pedidos concluídos
+  completedOrders: ordersByStatus(status: "completed") {
+    id
+    totalAmount
+    createdAt
+  }
+}
+
+# ========== COMO USAR ==========
+
+# PASSO 1: Inicie a API
+# cd codigofonte/backend
+# uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# PASSO 2: Abra o GraphQL Playground
+# http://localhost:8000/graphql
+
+# PASSO 3: Cole uma das queries acima no painel esquerdo
+
+# PASSO 4: Clique no botão ▶️ ou pressione Ctrl+Enter
+
+# PASSO 5: Veja seus dados do MongoDB Azure na resposta JSON!
+
+# ========== EXEMPLOS DE VARIÁVEIS ==========
+
+# Para queries que precisam de variáveis, use o painel "Variables" no playground:
+
+# Exemplo para buscar pedido por ID:
+# Query:
+# query BuscarPedido($pedidoId: String!) {
+#   order(id: $pedidoId) {
+#     id
+#     userId
+#     totalAmount
+#     status
+#   }
+# }
+
+# Variáveis (no painel Variables):
+# {
+#   "pedidoId": "SEU_ID_REAL_AQUI"
+# }
+
+# ========== DICAS IMPORTANTES ==========
+
+# ✅ Todos esses dados vêm diretamente do seu MongoDB no Azure
+# ✅ As queries são executadas em tempo real
+# ✅ Você pode combinar múltiplas queries em uma só requisição
+# ✅ Use o GraphQL Playground para testar e explorar
+# ✅ Os IDs devem ser ObjectIds válidos do MongoDB

@@ -1,0 +1,290 @@
+
+# ================================================================
+# DÖVER – Justfile (coloque este arquivo dentro de: codigofonte/)
+# Requisitos: https://github.com/casey/just  (instale 'just')
+# Shell padrão: Bash (funciona no Git Bash/WSL/Linux/macOS)
+# ================================================================
+
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+set dotenv-load := true
+
+# ------------- Variáveis de projeto -------------D
+PROJECT_NAME      := "dover-erp"
+COMPOSE           := "docker compose"
+
+INFRA_COMPOSE     := "db/compose.db.yml"
+BACK_COMPOSE      := "backend/compose.back.yml"
+FRONT_COMPOSE     := "frontend/compose.front.yml"
+MOBI_COMPOSE      := "mobile/compose.mob.yml"
+
+GRAPHQL_URL       := "http://localhost:8000/graphql"
+FRONT_URL         := "http://localhost:3000"
+EXPO_URL          := "http://localhost:19002"
+NET_NAME          := "dover-net"
+
+# ------------- Helpers bash -------------
+# abre url no SO atual
+_open_url := '''
+u="$1"
+if command -v xdg-open >/dev/null 2>&1; then xdg-open "$u" >/dev/null 2>&1 || true
+elif command -v open >/dev/null 2>&1; then open "$u" || true
+elif command -v powershell.exe >/dev/null 2>&1; then powershell.exe start "$u" >/dev/null 2>&1 || true
+elif command -v cmd.exe >/dev/null 2>&1; then cmd.exe /c start "" "$(echo "$u" | sed 's/&/^&/g')" >/dev/null 2>&1 || true
+fi
+'''
+
+# mapeia o serviço para o compose file
+_get_file := '''
+svc="$1"
+case "$svc" in
+infra|db)        echo "{{INFRA_COMPOSE}}" ;;
+api|backend)     echo "{{BACK_COMPOSE}}"  ;;
+front|frontend)  echo "{{FRONT_COMPOSE}}" ;;
+mobile|app)      echo "{{MOBI_COMPOSE}}"  ;;
+*)               echo ""; exit 1 ;;
+esac
+'''
+
+# cria rede externa se não existir
+# This is a Justfile, not a Dockerfile. Do not open or run this file as a Dockerfile.
+ensure-net:
+@if ! docker network inspect "{{NET_NAME}}" >/dev/null 2>&1; then \
+ echo "⚙️  Criando rede {{NET_NAME}}..."; \
+ docker network create "{{NET_NAME}}"; \
+ else \
+ echo "✔ Rede {{NET_NAME}} já existe"; \
+ fi
+
+# Verifica Docker e Compose V2
+ensure-docker:
+@if ! command -v docker >/dev/null 2>&1; then \
+ echo "ERRO: Docker não encontrado no PATH"; exit 1; \
+ fi
+@if ! docker info >/dev/null 2>&1; then \
+ echo "ERRO: Docker daemon não está em execução"; exit 1; \
+ fi
+@if ! docker compose version >/dev/null 2>&1; then \
+ echo "ERRO: Requer Docker Compose V2 ('docker compose')"; exit 1; \
+ fi
+
+# ------------- Ajuda / Default -------------
+default: help
+
+help:
+@echo ""
+@echo "DÖVER – Atalhos com 'just' (rode dentro de codigofonte/)"
+@echo ""
+@echo "Comandos principais (parametrizados):"
+@echo "  just up      svc=infra|api|front|mobile|all"
+@echo "  just down    svc=infra|api|front|mobile|all"
+@echo "  just build   svc=api|front|mobile|all"
+@echo "  just ps      svc=infra|api|front|mobile|all"
+@echo "  just logs    svc=infra|api|front|mobile|all"
+@echo ""
+@echo "Atalhos de compatibilidade:"
+@echo "  just up-infra  | up-api  | up-front  | up-mobile"
+@echo "  just down-infra| down-api| down-front| down-mobile"
+@echo "  just up-all    | down-all"
+@echo ""
+@echo "Extras:"
+@echo "  just deps            # instala dependências (frontend/backend/mobile)"
+@echo "  just fastapi         # roda o uvicorn local (backend)"
+@echo "  just exec svc=api    # abre shell dentro de um serviço (api|frontend|mobile|mongo|redis)"
+@echo "  just open            # abre URLs do projeto"
+@echo "  just menu            # chama start.sh/start2.sh se existir"
+@echo ""
+
+
+# ------------- UP (parametrizado) -------------
+up svc="all": ensure-docker ensure-net
+@if [ "{{svc}}" = "all" ]; then \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{INFRA_COMPOSE}}" up -d; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{BACK_COMPOSE}}"  up -d; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{FRONT_COMPOSE}}" up -d; \
+ if command -v curl >/dev/null 2>&1; then \
+ echo "⏳ Aguardando GraphQL: {{GRAPHQL_URL}}"; \
+ for i in $$(seq 1 30); do \
+ code=$$(curl -s -o /dev/null -w "%{http_code}" -H 'Content-Type: application/json' \
+ -d '{"query":"{ __typename }"}' "{{GRAPHQL_URL}}" || true); \
+ if [ "$$code" = "200" ]; then echo "✔ GraphQL OK"; break; fi; \
+ sleep 2; [ $$i -eq 30 ] && echo "⚠ Backend não respondeu 200"; \
+ done; \
+ fi; \
+ bash -lc '{{_open_url}}' -- "{{FRONT_URL}}"; \
+ bash -lc '{{_open_url}}' -- "{{GRAPHQL_URL}}"; \
+ bash -lc '{{_open_url}}' -- "{{EXPO_URL}}"; \
+ else \
+ file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+ if [ "{{svc}}" = "mobile" ]; then {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" up; \
+ else {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" up -d; fi; \
+ fi
+
+# Atalhos para manter compatibilidade
+up-infra: up svc=infra
+up-api: up svc=api
+up-front: up svc=front
+up-mobile: up svc=mobile
+
+# Sobe Infra + API + Front, testa backend e abre URLs
+up-all: up svc=all
+# Avisos básicos de porta (best-effort)
+for p in 8000 3000 19000 19001 19002 8081 27017; do \
+ if command -v lsof >/dev/null 2>&1 && lsof -i TCP:"$$p" -sTCP:LISTEN >/dev/null 2>&1; then \
+ echo "⚠ Porta $$p já em uso."; \
+ fi; \
+ done
+{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{INFRA_COMPOSE}}" up -d
+{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{BACK_COMPOSE}}"  up -d
+{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{FRONT_COMPOSE}}" up -d
+# Probe GraphQL (até ~60s)
+if command -v curl >/dev/null 2>&1; then \
+ echo "⏳ Aguardando GraphQL: {{GRAPHQL_URL}}"; \
+ for i in $$(seq 1 30); do \
+ code=$$(curl -s -o /dev/null -w "%{http_code}" -H 'Content-Type: application/json' \
+ -d '{"query":"{ __typename }"}' "{{GRAPHQL_URL}}" || true); \
+ if [ "$$code" = "200" ]; then echo "✔ GraphQL OK"; break; fi; \
+ sleep 2; \
+ [ $$i -eq 30 ] && echo "⚠ Backend não respondeu 200 (segue assim mesmo)"; \
+ done; \
+ fi
+# Abre URLs
+bash -lc '{{_open_url}}' -- "{{FRONT_URL}}"
+bash -lc '{{_open_url}}' -- "{{GRAPHQL_URL}}"
+bash -lc '{{_open_url}}' -- "{{EXPO_URL}}"
+@echo ""
+@echo "📱 Para Mobile (Expo): rode 'just up-mobile' (fica em foreground)."
+
+# ------------- DOWN (parametrizado) -------------
+down svc="all": ensure-docker
+@if [ "{{svc}}" = "all" ]; then \
+ -{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{MOBI_COMPOSE}}"  down || true; \
+ -{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{FRONT_COMPOSE}}" down || true; \
+ -{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{BACK_COMPOSE}}"  down || true; \
+ -{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{INFRA_COMPOSE}}" down -v || true; \
+ else \
+ file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+ if [ "{{svc}}" = "infra" ] || [ "{{svc}}" = "db" ]; then opt="down -v"; else opt="down"; fi; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" $$opt; \
+ fi
+
+# Atalhos
+down-infra: down svc=infra
+down-api:   down svc=api
+down-front: down svc=front
+down-mobile:down svc=mobile
+down-all:   down svc=all
+
+# ------------- BUILD / PS / LOGS (parametrizados) -------------
+build svc="all": ensure-docker
+@if [ "{{svc}}" = "all" ]; then \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{BACK_COMPOSE}}"  build --no-cache; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{FRONT_COMPOSE}}" build --no-cache; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{MOBI_COMPOSE}}"  build --no-cache; \
+ else \
+ file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" build --no-cache; \
+ fi
+
+# Atalhos
+build-api:    build svc=api
+build-front:  build svc=front
+build-mobile: build svc=mobile
+build-all:    build svc=all
+
+ps svc="all": ensure-docker
+@if [ "{{svc}}" = "all" ]; then \
+ echo "== DB ==";    {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{INFRA_COMPOSE}}" ps || true; \
+ echo "== API ==";   {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{BACK_COMPOSE}}"  ps || true; \
+ echo "== FRONT =="; {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{FRONT_COMPOSE}}" ps || true; \
+ echo "== MOBILE ==";{{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{MOBI_COMPOSE}}"  ps || true; \
+ else \
+ file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" ps; \
+ fi
+
+status: ps
+ps-infra:  ps svc=infra
+ps-api:    ps svc=api
+ps-front:  ps svc=front
+ps-mobile: ps svc=mobile
+
+logs svc="all": ensure-docker
+@if [ "{{svc}}" = "all" ]; then \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "{{INFRA_COMPOSE}}" -f "{{BACK_COMPOSE}}" -f "{{FRONT_COMPOSE}}" -f "{{MOBI_COMPOSE}}" logs -f; \
+ else \
+ file=$$(bash -lc '{{_get_file}}' -- "{{svc}}") || { echo "Serviço inválido: {{svc}}"; exit 1; }; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" logs -f; \
+ fi
+
+# ------------- Exec dentro de um serviço -------------
+# uso: just exec svc=api  (svc: api|frontend|mobile|mongo|redis)
+exec svc="api" shell="bash":
+@file=""; case "{{svc}}" in \
+ api) file="{{BACK_COMPOSE}}" ;; \
+ frontend) file="{{FRONT_COMPOSE}}" ;; \
+ mobile) file="{{MOBI_COMPOSE}}" ;; \
+ mongo|redis) file="{{INFRA_COMPOSE}}" ;; \
+ *) echo "Serviço inválido: {{svc}} (use: api|frontend|mobile|mongo|redis)"; exit 1 ;; \
+ esac; \
+ if ! {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" exec "{{svc}}" bash -lc "exit" >/dev/null 2>&1; then \
+ shell="sh"; \
+ else \
+ shell="{{shell}}"; \
+ fi; \
+ echo "Abrindo shell '$$shell' em {{svc}}..."; \
+ {{COMPOSE}} -p "{{PROJECT_NAME}}" -f "$$file" exec "{{svc}}" "$$shell"
+
+# ------------- Dependências / Dev -------------
+# Instala dependências de Front, Mobile e cria venv + pip install do Backend
+deps:
+# Frontend
+if [ -f "frontend/package.json" ]; then \
+ echo "[FRONTEND] Instalando dependências..."; \
+ cd frontend; \
+ if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --legacy-peer-deps; \
+ else npm i --no-audit --no-fund --legacy-peer-deps; fi; \
+ else echo "⚠ frontend/package.json não encontrado"; fi
+# Mobile
+if [ -f "mobile/package.json" ]; then \
+ echo "[MOBILE] Instalando dependências..."; \
+ cd mobile; \
+ if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --legacy-peer-deps; \
+ else npm i --no-audit --no-fund --legacy-peer-deps; fi; \
+ else echo "⚠ mobile/package.json não encontrado"; fi
+# Backend (venv + requirements.txt)
+if [ -f "backend/requirements.txt" ]; then \
+ echo "[BACKEND] venv + pip install..."; \
+ if command -v python >/dev/null 2>&1; then py=python; \
+ elif command -v python3 >/dev/null 2>&1; then py=python3; else py=""; fi; \
+ if [ -z "$$py" ]; then echo "ERRO: Python não encontrado"; exit 1; fi; \
+ if [ ! -f "venv/bin/activate" ] && [ ! -f "venv/Scripts/activate" ]; then "$$py" -m venv venv; fi; \
+ if [ -f "venv/bin/activate" ]; then act="venv/bin/activate"; else act="venv/Scripts/activate"; fi; \
+ . "$$act"; \
+ "$$py" -m pip install -r backend/requirements.txt --quiet; \
+ deactivate; \
+ else echo "⚠ backend/requirements.txt não encontrado"; fi
+
+# Roda o Uvicorn localmente (fora do Docker)
+fastapi:
+@if [ -f "backend/app/main.py" ]; then app="app.main:app"; dir="backend"; \
+ elif [ -f "backend/main.py" ]; then app="main:app"; dir="backend"; \
+ else echo "main.py não encontrado em backend/app/ ou backend/"; exit 1; fi; \
+ if command -v python >/dev/null 2>&1; then py=python; \
+ elif command -v python3 >/dev/null 2>&1; then py=python3; else echo "Python não encontrado"; exit 1; fi; \
+ if [ ! -f "venv/bin/activate" ] && [ ! -f "venv/Scripts/activate" ]; then "$$py" -m venv venv; fi; \
+ if [ -f "venv/bin/activate" ]; then act="venv/bin/activate"; else act="venv/Scripts/activate"; fi; \
+ . "$$act"; \
+ cd "$$dir"; \
+ "$$py" -m uvicorn "$$app" --host 0.0.0.0 --port 8000 --reload
+
+# ------------- Abrir URLs / Menu externo -------------
+open:
+@bash -lc '{{_open_url}}' -- "{{FRONT_URL}}"
+@bash -lc '{{_open_url}}' -- "{{GRAPHQL_URL}}"
+@bash -lc '{{_open_url}}' -- "{{EXPO_URL}}"
+
+# Chama seu script de menu se existir (start.sh/start2.sh)
+menu:
+@if [ -x "./start.sh" ]; then ./start.sh menu; \
+ elif [ -x "./start2.sh" ]; then ./start2.sh menu; \
+ else echo "start.sh/start2.sh não encontrado(s) neste diretório"; fi

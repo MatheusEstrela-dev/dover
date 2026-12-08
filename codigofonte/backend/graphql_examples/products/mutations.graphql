@@ -1,0 +1,240 @@
+# Exemplos de Mutations de Produtos - Sistema Dover ERP
+
+# ====================================================================
+# CRIAR NOVO PRODUTO
+# ====================================================================
+
+mutation CreateProduct {
+  createProduct(
+    input: {
+      name: "Ração Premium para Cães"
+      description: "Ração super premium para cães adultos"
+      price: 89.90
+      category: "Alimentação"
+      stock: 50
+    }
+  ) {
+    id
+    name
+    description
+    price
+    category
+    stock
+    created_at
+  }
+}
+
+# ====================================================================
+# CRIAR PRODUTO COM VARIÁVEIS
+# ====================================================================
+
+mutation CreateProductWithVariables($input: ProductInputType!) {
+  createProduct(input: $input) {
+    id
+    name
+    description
+    price
+    category
+    stock
+    created_at
+  }
+}
+
+# Variáveis:
+# {
+#   "input": {
+#     "name": "Shampoo Pet Premium",
+#     "description": "Shampoo neutro para cães e gatos",
+#     "price": 45.90,
+#     "category": "Higiene",
+#     "stock": 30
+#   }
+# }
+
+# ====================================================================
+# CRIAR PRODUTO MÍNIMO
+# ====================================================================
+
+mutation CreateProductMinimal {
+  createProduct(
+    input: {
+      name: "Produto Simples"
+      price: 25.00
+      category: "Geral"
+      stock: 10
+    }
+  ) {
+    id
+    name
+    price
+    category
+    stock
+  }
+}
+
+# ====================================================================
+# ATUALIZAR PRODUTO
+# ====================================================================
+
+mutation UpdateProduct {
+  updateProduct(
+    id: "60f7b3b3b3b3b3b3b3b3b3b4"
+    input: { price: 95.90, stock: 45 }
+  ) {
+    id
+    name
+    price
+    stock
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR PRODUTO COM VARIÁVEIS
+# ====================================================================
+
+mutation UpdateProductWithVariables($id: String!, $input: ProductInputType!) {
+  updateProduct(id: $id, input: $input) {
+    id
+    name
+    price
+    stock
+    updated_at
+  }
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b4",
+#   "input": {
+#     "name": "Ração Premium Atualizada",
+#     "price": 99.90,
+#     "stock": 40
+#   }
+# }
+
+# ====================================================================
+# ATUALIZAR APENAS PREÇO
+# ====================================================================
+
+mutation UpdateProductPrice {
+  updateProduct(id: "60f7b3b3b3b3b3b3b3b3b3b4", input: { price: 105.90 }) {
+    id
+    name
+    price
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR APENAS ESTOQUE
+# ====================================================================
+
+mutation UpdateProductStock {
+  updateProduct(id: "60f7b3b3b3b3b3b3b3b3b3b4", input: { stock: 60 }) {
+    id
+    name
+    stock
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR DESCRIÇÃO
+# ====================================================================
+
+mutation UpdateProductDescription {
+  updateProduct(
+    id: "60f7b3b3b3b3b3b3b3b3b3b4"
+    input: { description: "Nova descrição do produto" }
+  ) {
+    id
+    name
+    description
+    updated_at
+  }
+}
+
+# ====================================================================
+# ATUALIZAR CATEGORIA
+# ====================================================================
+
+mutation UpdateProductCategory {
+  updateProduct(
+    id: "60f7b3b3b3b3b3b3b3b3b3b4"
+    input: { category: "Nova Categoria" }
+  ) {
+    id
+    name
+    category
+    updated_at
+  }
+}
+
+# ====================================================================
+# REMOVER PRODUTO
+# ====================================================================
+
+mutation DeleteProduct {
+  deleteProduct(id: "60f7b3b3b3b3b3b3b3b3b3b4")
+}
+
+# ====================================================================
+# REMOVER PRODUTO COM VARIÁVEIS
+# ====================================================================
+
+mutation DeleteProductWithVariables($id: String!) {
+  deleteProduct(id: $id)
+}
+
+# Variáveis:
+# {
+#   "id": "60f7b3b3b3b3b3b3b3b3b3b4"
+# }
+
+# ====================================================================
+# TESTE DE CRIAÇÃO COM DADOS INVÁLIDOS
+# ====================================================================
+
+mutation CreateProductInvalid {
+  createProduct(
+    input: {
+      name: "" # Nome vazio
+      price: -10.0 # Preço negativo
+      category: "Categoria"
+      stock: -5 # Estoque negativo
+    }
+  ) {
+    id
+    name
+    price
+  }
+}
+
+# Esperado: Erro de validação
+
+# ====================================================================
+# TESTE DE ATUALIZAÇÃO DE PRODUTO INEXISTENTE
+# ====================================================================
+
+mutation UpdateNonExistentProduct {
+  updateProduct(
+    id: "000000000000000000000000"
+    input: { name: "Produto Inexistente" }
+  ) {
+    id
+    name
+  }
+}
+
+# Esperado: Retorna null (produto não encontrado)
+
+# ====================================================================
+# TESTE DE REMOÇÃO DE PRODUTO INEXISTENTE
+# ====================================================================
+
+mutation DeleteNonExistentProduct {
+  deleteProduct(id: "000000000000000000000000")
+}
+
+# Esperado: Retorna false (produto não encontrado)

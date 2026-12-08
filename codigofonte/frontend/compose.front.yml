@@ -1,0 +1,33 @@
+name: dover-erp
+
+services:
+  frontend:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      target: dev
+    working_dir: /app
+    env_file:
+      - ../.env # Lê o .env da pasta codigofonte
+    environment:
+      # Variáveis específicas do React
+      - REACT_APP_API_URL=${REACT_APP_API_URL:-http://localhost:8000}
+      - REACT_APP_ENVIRONMENT=${ENVIRONMENT:-development}
+      - REACT_APP_DEBUG=${DEBUG:-true}
+      # Hot reload
+      - CHOKIDAR_USEPOLLING=${CHOKIDAR_USEPOLLING:-1}
+      - WATCHPACK_POLLING=${WATCHPACK_POLLING:-true}
+      - HOST=0.0.0.0
+      - PORT=${WEB_PORT:-3000}
+      - BROWSER=none
+    command: npm start
+    ports: 
+      - "${WEB_PORT:-3000}:${WEB_PORT:-3000}"
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    networks: [dover-net]
+
+networks:
+  dover-net:
+    external: true
