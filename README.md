@@ -105,7 +105,7 @@ Isso abrirá a interface do Expo Dev Tools, permitindo que você escolha executa
 
 Se preferir apenas **testar o aplicativo diretamente em um dispositivo Android**, você pode baixar o APK pelo link abaixo:
 
-🔗 [Download do APK  Projeto ](https://drive.google.com/file/d/1nwaDjQmAimfmBHFgmv07ci9o20eO_9V4/view?usp=sharing)
+🔗 [Download do APK do Projeto (80 MB)](https://drive.usercontent.google.com/download?id=1nwaDjQmAimfmBHFgmv07ci9o20eO_9V4&export=download&confirm=t)
 
 ⚠️ **Disclaimer:**
 
