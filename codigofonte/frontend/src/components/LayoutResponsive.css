@@ -1,0 +1,237 @@
+/* =================================================================
+   LAYOUT RESPONSIVO E BARRA LATERAL RECOLHÍVEL
+   Layout.js põe as classes em .app-layout:
+     .sidebar-recolhida -> desktop: barra só com ícones
+     .menu-aberto       -> celular/tablet: gaveta aberta
+   Seletores com .app-layout na frente para valer sobre App.css,
+   Sidebar.css e Layout.css, que também estilizam .sidebar.
+   ================================================================= */
+
+.app-layout {
+  --sidebar-largura: 260px;
+  --sidebar-largura-recolhida: 76px;
+  --barra-topo-altura: 56px;
+}
+
+/* Botões da barra (recolher, fechar, abrir) */
+.botao-menu,
+.botao-recolher,
+.botao-fechar-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.botao-menu:hover,
+.botao-recolher:hover,
+.botao-fechar-menu:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.botao-menu:focus-visible,
+.botao-recolher:focus-visible,
+.botao-fechar-menu:focus-visible {
+  outline: 2px solid #64ffda;
+  outline-offset: 2px;
+}
+
+.app-layout .sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-layout .main-content {
+  min-width: 0;
+}
+
+.barra-topo-logo {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+/* ---------------- Desktop ---------------- */
+@media (min-width: 992px) {
+  .app-layout .sidebar {
+    width: var(--sidebar-largura);
+    overflow-x: hidden;
+    transition: width 0.2s ease;
+  }
+
+  .app-layout .main-content {
+    margin-left: var(--sidebar-largura);
+    transition: margin-left 0.2s ease;
+  }
+
+  .app-layout.sidebar-recolhida .sidebar {
+    width: var(--sidebar-largura-recolhida);
+  }
+
+  .app-layout.sidebar-recolhida .main-content {
+    margin-left: var(--sidebar-largura-recolhida);
+  }
+
+  /* Recolhida: some o texto, ficam os ícones (o nome aparece no title) */
+  .app-layout.sidebar-recolhida .sidebar .nav-label,
+  .app-layout.sidebar-recolhida .sidebar .badge,
+  .app-layout.sidebar-recolhida .sidebar .nav-section-title,
+  .app-layout.sidebar-recolhida .sidebar .logo-texto,
+  .app-layout.sidebar-recolhida .sidebar .user-profile-info {
+    display: none;
+  }
+
+  .app-layout.sidebar-recolhida .sidebar .sidebar-header {
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .app-layout.sidebar-recolhida .sidebar .nav-item {
+    justify-content: center;
+    gap: 0;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+
+  .app-layout.sidebar-recolhida .sidebar .nav-section {
+    margin-bottom: 16px;
+  }
+
+  .app-layout.sidebar-recolhida .sidebar .user-profile {
+    justify-content: center;
+    padding: 8px 0;
+    background: transparent;
+  }
+
+  .app-layout .barra-topo,
+  .app-layout .sidebar-fundo,
+  .app-layout .botao-fechar-menu {
+    display: none;
+  }
+}
+
+/* ---------------- Celular e tablet ---------------- */
+@media (max-width: 991.98px) {
+  .app-layout .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(280px, 85vw);
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    z-index: 1100;
+  }
+
+  .app-layout.menu-aberto .sidebar {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .app-layout .main-content {
+    margin-left: 0;
+  }
+
+  .app-layout .sidebar-fundo {
+    position: fixed;
+    inset: 0;
+    background: rgba(1, 18, 44, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 1050;
+  }
+
+  .app-layout.menu-aberto .sidebar-fundo {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .app-layout .barra-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    height: var(--barra-topo-altura);
+    padding: 0 16px;
+    background: #01122c;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    z-index: 1000;
+  }
+
+  .app-layout .botao-recolher {
+    display: none;
+  }
+
+  .app-layout .page-wrapper {
+    padding: 1rem;
+  }
+
+  /* Títulos das páginas: 5.5rem !important nos CSS de cada página estoura a tela */
+  .app-layout .page-wrapper .page-title {
+    font-size: clamp(1.8rem, 9vw, 3rem) !important;
+    line-height: 1.1 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .app-layout .page-wrapper .page-subtitle {
+    font-size: 1rem !important;
+  }
+
+  /* Barras de filtros e botões (Exportar, Recarregar): quebram linha em vez de vazar */
+  .app-layout .page-wrapper [class*="-controls"] {
+    flex-wrap: wrap;
+    padding: 1rem;
+  }
+
+  .app-layout .page-wrapper .actions-container {
+    /* em linha: algumas páginas usam coluna, e com wrap isso abre uma 2ª coluna fora da tela */
+    flex-direction: row;
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .app-layout .page-wrapper .actions-container > button {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  /* Botões dentro dos cards (ex.: .route-actions) também quebram linha */
+  .app-layout .page-wrapper [class*="-actions"] {
+    flex-wrap: wrap;
+  }
+
+  /* Cards de rotas pedem no mínimo 400px (RoutesPage.css): uma coluna no celular */
+  .app-layout .page-wrapper .routes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-layout .sidebar,
+  .app-layout .main-content,
+  .app-layout .sidebar-fundo {
+    transition: none;
+  }
+}

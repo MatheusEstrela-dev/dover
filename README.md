@@ -1,3 +1,49 @@
+<p align="center">
+  <img src="docs/design-system/dover-design-system.svg" alt="Design System do Dover: cores, status de pedido, tipografia, espaçamento, raio, movimento e componentes" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/design-system/dover-system-design.svg" alt="System Design do Dover: do app mobile e do navegador, passando por DNS, gateway e ingress, até a API FastAPI com GraphQL, o dashboard Streamlit e o MongoDB" width="100%">
+</p>
+
+<details>
+<summary><b>🎨 Design System em texto</b>: os tokens de cor, tipografia, espaçamento, raio, movimento e breakpoints</summary>
+
+Os valores saem de [`variables.css`](codigofonte/frontend/src/styles/base/variables.css) (web) e de [`ThemeColors.ts`](codigofonte/mobile/src/context/ThemeColors.ts) (app).
+
+**Cores da marca**
+
+| Token | Valor | Uso |
+|---|---|---|
+| Marinho | `#01122C` | fundo do ERP e início do degradê do menu |
+| Azul Dover | `#004E9C` | fim do degradê do menu lateral |
+| Primária | `#3498DB` | botões e links (`--primary-color`) |
+| Ciano | `#45B7D1` | item ativo do menu |
+| Menta | `#64FFDA` | itens ao vivo, foco e contornos |
+| Laranja | `#FE9711` | destaques do dashboard (`--streamlit-orange`) |
+| Azul claro | `#80DCFF` | gráficos do dashboard (`--streamlit-blue`) |
+
+**Status de pedido** (enum `OrderStatus`): `pendente` `#F59E0B` · `em_andamento` `#3B82F6` · `enviado` `#8B5CF6` · `entregue` `#10B981` · `cancelado` `#EF4444`
+
+**Semânticas**: sucesso `#27AE60` · aviso `#F39C12` · perigo `#E74C3C` · info `#17A2B8`
+
+**Tipografia**: `'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`, sem fonte externa. Título de página `5.5rem` (no celular `clamp(1.8rem, 9vw, 3rem)`), título de seção `2rem`, corpo e menu `0.95rem`, rótulo de seção `0.7rem` em caixa alta.
+
+| Espaçamento | | Raio | | Movimento | |
+|---|---|---|---|---|---|
+| `xs` | `0.25rem` | `sm` | `0.25rem` | rápido | `0.15s` |
+| `sm` | `0.5rem` | `md` | `0.5rem` | normal | `0.3s` |
+| `md` | `1rem` | `lg` | `0.75rem` | lento | `0.5s` |
+| `lg` | `1.5rem` | `xl` | `1rem` | | |
+| `xl` | `2rem` | `xxl` | `1.5rem` | | |
+| `xxl` | `3rem` | | | | |
+
+**Breakpoints**: `576` · `768` · `992` · `1200` px. Abaixo de `992px` o menu lateral vira gaveta (☰); no desktop ele recolhe para só os ícones.
+
+**App mobile**: tema claro com fundo `#F8F9FA`, primária `#5A84AD` e destaque `#007BFF`; tema escuro com fundo `#0F172A`, superfície `#1E293B`, primária `#3B82F6` e destaque `#06B6D4`.
+
+</details>
+
 > **Cópia pública do Projeto Dover**, publicada por [Matheus Estrela](https://github.com/MatheusEstrela-dev).
 > O repositório original da equipe fica na organização da PUC Minas e é privado.
 > Esta cópia traz o código final (branch `dev`) **sem o histórico de commits e sem credenciais**:
@@ -75,6 +121,12 @@ Se preferir apenas **testar o aplicativo diretamente em um dispositivo Android**
 🔗 [Dover Web](https://doversite.azurewebsites.net/)
 
 🔗 [API Dover](https://apidover.azurewebsites.net/)
+
+🔗 [Dashboard](https://dashboarddover.azurewebsites.net/)
+
+🔑 Login de demonstração: `demo@dover.com` / `dover2026` (conta de visitante; os dados são de exemplo e voltam ao estado inicial quando a demo dorme)
+
+⏳ A demo dorme quando ninguém usa: o primeiro acesso leva até 1 minuto.
 
 ---
 

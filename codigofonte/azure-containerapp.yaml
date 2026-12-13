@@ -1,0 +1,93 @@
+# Azure Container Apps (plano Consumption) para a demonstração pública do Dover.
+# Uma réplica com três contêineres que conversam por localhost:
+#   web   -> nginx: site React + proxy de /api (FastAPI/GraphQL) e /streamlit (dashboard)
+#   api   -> FastAPI + GraphQL; no startup cria o admin e sobe o Streamlit
+#   mongo -> MongoDB efêmero: some quando o app escala a zero, e o seed_demo.py
+#            recria os dados de exemplo no boot seguinte
+#
+# Modelo sem segredos: os marcadores entre sublinhados duplos são preenchidos na hora
+# do deploy (ambiente, identidade com AcrPull, registry, host público e os segredos).
+#   az containerapp create -g <grupo> -n dover --yaml <arquivo renderizado>
+#
+# CPU e memória somam 0.75 vCPU / 1.5 GiB, uma das combinações aceitas pelo Consumption.
+location: __LOCATION__
+identity:
+  type: UserAssigned
+  userAssignedIdentities:
+    __UAI_ID__: {}
+properties:
+  managedEnvironmentId: __ENV_ID__
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8080
+      transport: auto
+      allowInsecure: false
+    registries:
+      - server: __ACR__
+        identity: __UAI_ID__
+    secrets:
+      - name: jwt-secret
+        value: __JWT_SECRET_KEY__
+      - name: admin-password
+        value: __ADMIN_PASSWORD__
+  template:
+    scale:
+      minReplicas: 0
+      maxReplicas: 1
+      rules:
+        - name: http
+          http:
+            metadata:
+              concurrentRequests: "50"
+    containers:
+      # Principal: recebe o tráfego do ingress. As probes passam pela API, então a
+      # réplica só fica pronta quando o backend já subiu e semeou o banco.
+      - name: web
+        image: __ACR__/dover-frontend:__TAG__
+        resources: { cpu: 0.1, memory: 0.2Gi }
+        probes:
+          - type: Startup
+            httpGet: { path: /api/health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 3
+            failureThreshold: 60
+          - type: Readiness
+            httpGet: { path: /api/health, port: 8080 }
+            periodSeconds: 15
+          - type: Liveness
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 30
+
+      - name: api
+        image: __ACR__/dover-backend:__TAG__
+        command: ["sh", "/app/start-demo.sh"]
+        resources: { cpu: 0.4, memory: 0.8Gi }
+        env:
+          - { name: PROJECT_NAME, value: Dover }
+          - { name: ENVIRONMENT, value: production }
+          - { name: DEBUG, value: "false" }
+          - { name: LOG_LEVEL, value: info }
+          - { name: DATABASE_TYPE, value: local }
+          - { name: MONGODB_URL, value: "mongodb://127.0.0.1:27017" }
+          - { name: MONGODB_DATABASE, value: Dover }
+          - { name: JWT_SECRET_KEY, secretRef: jwt-secret }
+          - { name: ADMIN_PASSWORD, secretRef: admin-password }
+          # Conta de visitante divulgada no portfólio (papel comum, senha pública de propósito)
+          - { name: DEMO_EMAIL, value: demo@dover.com }
+          - { name: DEMO_PASSWORD, value: __DEMO_PASSWORD__ }
+          - { name: CORS_ORIGINS, value: "https://__FQDN__" }
+          - { name: FASTAPI_HOST, value: 127.0.0.1 }
+          - { name: FASTAPI_PORT, value: "8000" }
+          - { name: API_ROOT_PATH, value: /api }
+          - { name: STREAMLIT_AUTO_START, value: "true" }
+          - { name: STREAMLIT_HOST, value: 127.0.0.1 }
+          - { name: STREAMLIT_PORT, value: "8501" }
+          - { name: STREAMLIT_SERVER_BASE_URL_PATH, value: streamlit }
+          - { name: STREAMLIT_BROWSER_GATHER_USAGE_STATS, value: "false" }
+
+      - name: mongo
+        image: __ACR__/mongo:7
+        args: ["--bind_ip", "127.0.0.1", "--wiredTigerCacheSizeGB", "0.25"]
+        resources: { cpu: 0.25, memory: 0.5Gi }

@@ -1,3 +1,5 @@
+import os
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -5,8 +7,14 @@ import streamlit as st
 from pymongo import MongoClient
 
 # --- CONFIGURAÇÃO DO MONGODB ---
-MONGO_URI = "mongodb+srv://<usuario>:<senha>@<seu-cluster>/"
-DB_NAME = "Dover"
+# Mesmas variáveis do backend (app/database.py): DATABASE_TYPE=azure usa a conexão do Azure,
+# qualquer outro valor usa o MongoDB local.
+if os.getenv("DATABASE_TYPE", "local") == "azure":
+    MONGO_URI = os.getenv("MONGO_URI") or os.getenv("MONGODB_AZURE_URL") or ""
+    DB_NAME = os.getenv("MONGODB_AZURE_DATABASE", "Dover")
+else:
+    MONGO_URI = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
+    DB_NAME = os.getenv("MONGODB_DATABASE", "dover_dev")
 COLLECTION_NAME = "products"
 
 # --- CONFIGURAÇÃO INICIAL STREAMLIT ---

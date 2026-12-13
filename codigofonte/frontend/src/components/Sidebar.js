@@ -4,7 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 // Importa o CSS para aplicar os estilos
 import './Sidebar.css'; 
 
-const Sidebar = () => {
+// recolhida/onAlternarRecolhida: barra só com ícones no desktop; onFechar: fecha a gaveta no celular
+const Sidebar = ({ recolhida = false, onAlternarRecolhida = () => {}, onFechar = () => {} }) => {
   const location = useLocation();
   const navigate = useNavigate(); // Hook para fazer o redirecionamento
 
@@ -106,11 +107,28 @@ const Sidebar = () => {
       <div className="sidebar-header">
         <div className="logo">
           <div className="logo-icon">🧭</div>
-          <span>DOVER</span>
+          <span className="logo-texto">DOVER</span>
         </div>
+        <button
+          type="button"
+          className="botao-recolher"
+          onClick={onAlternarRecolhida}
+          aria-label={recolhida ? 'Expandir menu' : 'Recolher menu'}
+          title={recolhida ? 'Expandir menu' : 'Recolher menu'}
+        >
+          {recolhida ? '»' : '«'}
+        </button>
+        <button
+          type="button"
+          className="botao-fechar-menu"
+          onClick={onFechar}
+          aria-label="Fechar menu"
+        >
+          ✕
+        </button>
       </div>
-      
-      <nav className="nav-menu">
+
+      <nav className="nav-menu" aria-label="Menu principal">
         {menuItems.map((section, sectionIndex) => (
           <div key={sectionIndex} className="nav-section">
             <div className="nav-section-title">{section.section}</div>
@@ -118,12 +136,14 @@ const Sidebar = () => {
               <Link
                 key={itemIndex}
                 to={item.path}
+                title={item.name}
+                onClick={onFechar}
                 className={`nav-item ${
                   location.pathname === item.path ? 'active' : ''
                 } ${item.badge === 'Live' ? 'live' : ''}`}
               >
                 <span className="nav-icon">{item.icon}</span>
-                <span>{item.name}</span>
+                <span className="nav-label">{item.name}</span>
                 {item.badge && (
                   <span className={`badge ${item.badge.toLowerCase()}`}>
                     {item.badge}
@@ -154,9 +174,9 @@ const Sidebar = () => {
         )}
         
         {/* Botão Sair */}
-        <div className="nav-item logout-button" onClick={handleLogout} style={{ cursor: 'pointer' }}>
+        <div className="nav-item logout-button" onClick={handleLogout} title="Sair" style={{ cursor: 'pointer' }}>
           <span className="nav-icon">↗️</span>
-          <span>Sair</span>
+          <span className="nav-label">Sair</span>
         </div>
       </div>
     </div>

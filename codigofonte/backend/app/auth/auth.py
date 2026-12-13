@@ -178,17 +178,22 @@ async def create_admin_user():
     admin_exists = await User.find_one({"role": UserRole.ADMIN})
     
     if not admin_exists:
+        # Em deploy público, defina ADMIN_PASSWORD; sem ela, mantém a senha padrão de desenvolvimento.
+        senha_do_ambiente = os.getenv("ADMIN_PASSWORD")
         admin_user = User(
             name="Administrador Dover",
             email="admin@dover.com",
             username="admin",
-            hashed_password=get_password_hash("admin123"),
+            hashed_password=get_password_hash(senha_do_ambiente or "admin123"),
             role=UserRole.ADMIN,
             is_active=True
         )
-        
+
         await admin_user.insert()
-        print("✅ Usuário admin criado: username=admin, password=admin123")
+        if senha_do_ambiente:
+            print("✅ Usuário admin criado: username=admin (senha definida em ADMIN_PASSWORD)")
+        else:
+            print("✅ Usuário admin criado: username=admin, password=admin123")
         return admin_user
     
     return admin_exists
