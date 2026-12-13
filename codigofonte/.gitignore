@@ -120,6 +120,8 @@ jspm_packages/
 # Gatsby files
 .cache/
 public
+# ...menos o public/ do React (index.html e favicon), que o build precisa
+!/frontend/public/
 
 # Storybook build outputs
 .out

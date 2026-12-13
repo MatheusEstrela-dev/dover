@@ -17,15 +17,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential curl && \
     rm -rf /var/lib/apt/lists/*
 
+# Dependências travadas pelo uv.lock. O requirements.txt não fixa versões, e as versões
+# novas de beanie/motor e strawberry-graphql quebram a API (init_beanie e GraphQLRouter).
+COPY pyproject.toml uv.lock ./
+RUN pip install --upgrade pip setuptools wheel uv && \
+    uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.lock.txt
+
 #########################################
 # Stage de desenvolvimento (hot reload) #
 #########################################
 FROM base AS dev
 
 # Instala dependências primeiro (cache mais eficiente)
-COPY requirements.txt ./
-RUN pip install --upgrade pip setuptools wheel && \
-    pip install -r requirements.txt
+RUN pip install -r /tmp/requirements.lock.txt
 
 # Copia o código
 COPY . .
@@ -40,9 +44,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload
 #####################
 FROM base AS prod
 
-COPY requirements.txt ./
-RUN pip install --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.lock.txt
 
 COPY . .
 

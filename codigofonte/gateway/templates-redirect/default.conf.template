@@ -1,0 +1,15 @@
+# Redireciona o endereço antigo para ${REDIRECT_TO}, mantendo o caminho
+server {
+    listen 80;
+    server_name _;
+
+    # ping de inicialização do App Service
+    location = /robots933456.txt {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 301 ${REDIRECT_TO}$request_uri;
+    }
+}
